@@ -120,6 +120,13 @@ argument_specs:
         type: int
         required: true
         description: The ssh-audit timeout in seconds.
+      ssh_audit_version:
+        type: str
+        choices:
+          - latest
+          - master
+        required: true
+        description: The version of ssh-audit.
       ssh_authentication_methods:
         type: str
         required: true

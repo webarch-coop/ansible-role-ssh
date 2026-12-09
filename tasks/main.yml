@@ -67,7 +67,8 @@
       when: >-
         (ssh_which_ssh_audit.rc == 1) or
         (ssh_audit_installed_version is not defined) or
-        (ssh_audit_installed_version is version(ssh_audit_version_latest, '<'))
+        (ssh_audit_installed_version is version(ssh_audit_version_latest, '<')) or
+        (ssh_audit_version == "master")
 
     - name: SSH Audit
       ansible.builtin.include_tasks: ssh_audit.yml

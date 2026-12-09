@@ -1,0 +1,51 @@
+# Copyright 2019-2026 Chris Croome
+#
+# This file is part of the Webarchitects OpenSSH Ansible role.
+#
+# The Webarchitects OpenSSH Ansible role is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+#
+# The Webarchitects OpenSSH Ansible role is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along with the Webarchitects OpenSSH Ansible role. If not, see <https://www.gnu.org/licenses/>.
+---
+- name: Install master ssh-audit
+  block:
+
+    - name: Pipx present
+      ansible.builtin.apt:
+        pkg:
+          - pipx
+        state: present
+
+    - name: Stat /usr/local/bin/ssh-audit symlink
+      ansible.builtin.stat:
+        path: /usr/local/bin/ssh-audit
+      register: ssh_audit_symlink
+
+    - name: Debug ssh_audit_symlink.stat
+      ansible.builtin.debug:
+        var: ssh_audit_symlink.stat
+        verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}1{% else %}2{% endif %}"
+      tags:
+        - debug
+
+    - name: Symlink to latest version absent
+      ansible.builtin.file:
+        path: /usr/local/bin/ssh-audit
+        state: absent
+      when:
+        - ssh_audit_symlink.stat.exists | ansible.builtin.bool
+        - ssh_audit_symlink.stat.islnk | ansible.builtin.bool
+        - ssh_audit_symlink.stat.lnk_target | ansible.builtin.basename == "ssh-audit.py"
+
+    - name: Pipx install ssh-audit master
+      community.general.pipx:
+        name: ssh-audit
+        source: git+https://github.com/jtesta/ssh-audit.git@master
+        state: latest
+        global: true
+
+  tags:
+    - ssh
+    - ssh_audit
+...
