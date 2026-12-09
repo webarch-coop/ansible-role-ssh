@@ -4,7 +4,7 @@
 
 An Ansible role to configure and harden [OpenSSH](https://www.openssh.com/) on Debian and Ubuntu LTS.
 
-This role is tested on Debian Bullseye (11), Debian Bookworm (12), Debian Trixie (13) and Ubuntu Jammy Jellyfish (22.04), using GitLab CI and Molecule, on Debian Buster [backports](https://backports.debian.org/) is required for [OpenSSH 8.4](https://packages.debian.org/buster-backports/openssh-server).
+This role is tested on Debian Bookworm (12), Trixie (13), Forky (14) and Ubuntu Resolute (24.04) and Noble (26.04), using GitLab CI and Molecule.
 
 This role uses [ssh-audit policy audits](https://github.com/jtesta/ssh-audit#server-policy-audit-example) to test the [OpenSSH](https://www.openssh.com/) configuration, [ciphers](https://man.openbsd.org/sshd_config#Ciphers), [host key algoithms](https://man.openbsd.org/sshd_config#HostKeyAlgorithms) and [kex algroithms](https://man.openbsd.org/sshd_config#KexAlgorithms) that are not supported by older versions of OpenSSH are automatically exclude from the configuration, if the RSA host key is less that 4096 bits in size it is backed up and a new one is generated, the defaults settings should result in a *A+* rating from [the online ssh-audit.com test](https://www.ssh-audit.com/).
 

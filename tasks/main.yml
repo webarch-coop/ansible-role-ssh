@@ -99,8 +99,23 @@
     - name: OpenSSH present
       ansible.builtin.include_tasks: install.yml
 
+    - name: SSH host keys absent
+      ansible.builtin.file:
+        path: "{{ ssh_host_key.path }}"
+        state: absent
+      when:
+        - ssh_host_key.state is ansible.builtin.defined
+        - ssh_host_key.state == "absent"
+      loop: "{{ ssh_host_keys }}"
+      loop_control:
+        loop_var: ssh_host_key
+        label: "{{ ssh_host_key.name }}"
+
     - name: SSH host keys present
       ansible.builtin.include_tasks: host_key.yml
+      when: >-
+        (ssh_host_key.state is not ansible.builtin.defined) or
+        (ssh_host_key.state == "present")
       loop: "{{ ssh_host_keys }}"
       loop_control:
         loop_var: ssh_host_key

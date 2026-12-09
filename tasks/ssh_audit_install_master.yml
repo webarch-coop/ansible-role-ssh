@@ -44,6 +44,7 @@
         source: git+https://github.com/jtesta/ssh-audit.git@master
         state: latest
         global: true
+        system_site_packages: true
 
   tags:
     - ssh
