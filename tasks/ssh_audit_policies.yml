@@ -11,6 +11,14 @@
 - name: Local ssh-audit policies
   block:
 
+    - name: SSH audit policy absent
+      ansible.builtin.file:
+        path: "{{ ssh_audit_local_policy.path }}"
+        state: absent
+      when:
+        - ssh_audit_local_policy.state is defined
+        - ssh_audit_local_policy.state == "absent"
+
     - name: SSH audit policy directory present
       ansible.builtin.file:
         path: "{{ ssh_audit_local_policy.path | ansible.builtin.dirname }}"
@@ -23,14 +31,6 @@
         - ssh_audit_local_policy.state == "present"
         - ssh_audit_local_policy.path is defined
 
-    - name: SSH audit policy absent
-      ansible.builtin.file:
-        path: "{{ ssh_audit_local_policy.path }}"
-        state: absent
-      when:
-        - ssh_audit_local_policy.state is defined
-        - ssh_audit_local_policy.state == "absent"
-
     - name: Debug SSH audit policy present
       ansible.builtin.debug:
         msg: |-
@@ -39,6 +39,11 @@
 
           {% endfor %}
         verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+      when:
+        - ssh_audit_local_policy.state is defined
+        - ssh_audit_local_policy.state == "present"
+        - ssh_audit_local_policy.content is defined
+        - ssh_audit_local_policy.path is defined
       tags:
         - debug
 

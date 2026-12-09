@@ -196,6 +196,7 @@ argument_specs:
               - ecdsa-sk
               - ed25519
               - ed25519-sk
+              - mldsa44_ed25519
               - rsa
           path:
             type: str
