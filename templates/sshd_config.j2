@@ -39,7 +39,9 @@ ListenAddress {{ ssh_listen_address }}
 # Supported HostKey algorithms by order of preference.
 {% if ssh_host_keys is defined and ssh_host_keys != [] %}
 {%     for ssh_key in ssh_host_keys %}
+{%         if (ssh_key.state is not ansible.builtin.defined) or (ssh_key.state == "present") %}
 HostKey {{ ssh_key.path }}
+{%         endif %}
 {%     endfor %}
 {% else %}
 #HostKey /etc/ssh/ssh_host_rsa_key

@@ -155,7 +155,6 @@ ssh_host_key_algorithms:
   - rsa-sha2-512-cert-v01@openssh.com
   - rsa-sha2-256
   - rsa-sha2-256-cert-v01@openssh.com
-  - ssh-ed25519
   - ssh-ed25519-cert-v01@openssh.com
   - sk-ssh-ed25519@openssh.com
   - sk-ssh-ed25519-cert-v01@openssh.com
@@ -165,29 +164,25 @@ ssh_host_keys:
   - name: dsa
     path: /etc/ssh/ssh_host_dsa_key
     state: absent
-  - name: ecdsa
-    bits: 521
-    path: /etc/ssh/ssh_host_ecdsa_key
-  - name: ed25519
-    path: /etc/ssh/ssh_host_ed25519_key
   - name: mldsa44_ed25519
     path: /etc/ssh/ssh_host_mldsa44_ed25519_key
   - name: rsa
     bits: 4096
     path: /etc/ssh/ssh_host_rsa_key
+  - name: ecdsa
+    bits: 521
+    path: /etc/ssh/ssh_host_ecdsa_key
+  - name: ed25519
+    path: /etc/ssh/ssh_host_ed25519_key
 
 # https://man.openbsd.org/sshd_config#KexAlgorithms
 ssh_kex_algorithms:
+  - mlkem768nistp256-sha256
+  - mlkem768x25519-sha256
+  - sntrup761x25519-sha512
+  - ssh-mldsa44-ed25519
+  - ssh-mldsa44-ed25519@openssh.com
   - sntrup761x25519-sha512@openssh.com
-  # OpenSSH < 8.5 uses the following, see https://www.openssh.com/txt/release-8.5
-  # - "sntrup4591761x25519-sha512@tinyssh.org"
-  - curve25519-sha256
-  - curve25519-sha256@libssh.org
-  - diffie-hellman-group16-sha512
-  - diffie-hellman-group18-sha512
-  - diffie-hellman-group-exchange-sha256
-  # The following is unsupported on Debian Trixie
-  # - kex-strict-s-v00@openssh.com
 
 # https://man.openbsd.org/sshd_config#ListenAddress
 ssh_listen_addresses:
