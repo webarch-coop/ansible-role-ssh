@@ -75,7 +75,7 @@
         var: ssh_host_key_path
         verbosity: "{% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}0{% else %}1{% endif %}"
 
-    - name: Run additional checks when the host key exists
+    - name: Run additional checks when the host key exists and is not set to be absent
       block:
 
         - name: Check the host SSH keys attributes
@@ -114,7 +114,9 @@
             - ssh_host_key.name == "rsa"
             - ssh_host_key_fingerprint[0] | ansible.builtin.int != ssh_host_key.bits
 
-      when: ssh_host_key_path.stat.exists | ansible.builtin.bool
+      when:
+        - ssh_host_key_path.stat.exists | ansible.builtin.bool
+        - (ssh_host_key.state is not ansible.builtin.defined) or (ssh_host_key.state == "present")
 
   tags:
     - ssh
