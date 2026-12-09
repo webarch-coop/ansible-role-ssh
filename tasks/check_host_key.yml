@@ -73,7 +73,7 @@
     - name: Debug the results of the host SSH key path check
       ansible.builtin.debug:
         var: ssh_host_key_path
-        verbosity: "{% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}0{% else %}1{% endif %}"
+        verbosity: "{% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}2{% else %}3{% endif %}"
 
     - name: Run additional checks when the host key exists and is not set to be absent
       block:

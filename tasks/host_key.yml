@@ -44,7 +44,7 @@
     - name: "Debug the results of the host SSH key path check for {{ ssh_host_key.path }}"
       ansible.builtin.debug:
         var: ssh_host_key_path
-        verbosity: "{% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}1{% else %}2{% endif %}"
+        verbosity: "{% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}2{% else %}3{% endif %}"
       tags:
         - debug
 
@@ -139,7 +139,7 @@
     - name: "Debug the results of the host SSH key path check for {{ ssh_host_key.path }}"
       ansible.builtin.debug:
         var: ssh_host_key_path
-        verbosity: "{% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}0{% else %}1{% endif %}"
+        verbosity: "{% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}2{% else %}3{% endif %}"
       tags:
         - debug
 

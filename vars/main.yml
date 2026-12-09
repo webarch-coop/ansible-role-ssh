@@ -15,9 +15,10 @@ ssh_jpq:
   listening_addresses: "[?name=='sshd'].address"
   listening_ports: "[?name=='sshd'].port"
   not_listening_ports: "[?name!='sshd'].port"
-  ssh_service: 'services.["ssh.service"]|[0]'
-  sshd_service: 'services.["sshd.service"]|[0]'
+  ssh_service: "services.['ssh.service']|[0]"
+  sshd_service: "services.['sshd.service']|[0]"
   systemd: "[?name!='systemd']"
+  host_key_types: "[?state!='absent'].name"
 
 # List of addresses and ports that match the sshd -T format of listenaddress
 ssh_listen_addr_port: "{{- ssh_listen_addresses | ansible.builtin.product(ssh_ports) | ansible.builtin.map('ansible.builtin.join', ':') -}}"

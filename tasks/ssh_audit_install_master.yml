@@ -19,37 +19,81 @@
           - python3-venv
         state: present
 
-    - name: Stat /usr/local/bin/ssh-audit symlink
-      ansible.builtin.stat:
-        path: /usr/local/bin/ssh-audit
-      register: ssh_audit_symlink
+    - name: Check pipx version
+      ansible.builtin.command:
+        cmd: pipx --version
+      check_mode: false
+      changed_when: false
+      register: ssh_pipx_version_check
 
-    - name: Debug ssh_audit_symlink.stat
+    - name: Fail setting pipx version
+      ansible.builtin.fail:
+        msg: >-
+          The output of pipx --version is not a semantic version string equal to or greater than 1.1.0,
+          the standard output was "{{ ssh_pipx_version_check.stdout }}" and the standard error output
+          was "{{ ssh_pipx_version_check.stderr }}"
+      when: >-
+        ssh_pipx_version_check.stdout | ansible.builtin.string
+        is not ansible.builtin.version('1.1.0', '>=')
+
+    - name: Set a fact for the pipx version
+      ansible.builtin.set_fact:
+        ssh_pipx_version: "{{ ssh_pipx_version_check.stdout }}"
+      when: >-
+        ssh_pipx_version_check.stdout | ansible.builtin.string
+        is ansible.builtin.version('1.1.0', '>=')
+
+    - name: Debug ssh_pipx_version
       ansible.builtin.debug:
-        var: ssh_audit_symlink.stat
+        var: ssh_pipx_version
         verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}1{% else %}2{% endif %}"
       tags:
         - debug
 
-    - name: Symlink to latest version absent
-      ansible.builtin.file:
-        path: /usr/local/bin/ssh-audit
-        state: absent
-      when:
-        - ssh_audit_symlink.stat.exists | ansible.builtin.bool
-        - ssh_audit_symlink.stat.islnk | ansible.builtin.bool
-        - ssh_audit_symlink.stat.lnk_target | ansible.builtin.basename == "ssh-audit.py"
+    - name: Fail as pipx is < 1.7.0
+      ansible.builtin.fail:
+        msg: >-
+          Installing ssh-audit using pipx requires a version of pipx >= 1.7.0 but version
+          {{ ssh_pipx_version }} is installed.
+      when: ssh_pipx_version is ansible.builtin.version('1.7.0', '<')
 
-    - name: Pipx install ssh-audit master
-      community.general.pipx:
-        name: ssh-audit
-        source: git+https://github.com/jtesta/ssh-audit.git@master
-        state: latest
-        global: true
-        system_site_packages: true
-      environment:
-        PIPX_BIN_DIR: /usr/local/bin
-        PIPX_HOME: /opt/pipx
+    - name: Install ssh-audit using pipx >= 1.7.0
+      block:
+
+        - name: Stat /usr/local/bin/ssh-audit symlink
+          ansible.builtin.stat:
+            path: /usr/local/bin/ssh-audit
+          register: ssh_audit_symlink
+
+        - name: Debug ssh_audit_symlink.stat
+          ansible.builtin.debug:
+            var: ssh_audit_symlink.stat
+            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}1{% else %}2{% endif %}"
+          tags:
+            - debug
+
+        - name: Symlink to latest version absent
+          ansible.builtin.file:
+            path: /usr/local/bin/ssh-audit
+            state: absent
+          when:
+            - ssh_audit_symlink.stat.exists | ansible.builtin.bool
+            - ssh_audit_symlink.stat.islnk | ansible.builtin.bool
+            - ssh_audit_symlink.stat.lnk_target | ansible.builtin.basename == "ssh-audit.py"
+
+        - name: Pipx install ssh-audit master
+          community.general.pipx:
+            name: ssh-audit
+            source: git+https://github.com/jtesta/ssh-audit.git@master
+            state: latest
+            # Bookworm pipx, 1.1.0 doesn't have a --global option
+            # global: true
+            system_site_packages: true
+          environment:
+            PIPX_BIN_DIR: /usr/local/bin
+            PIPX_HOME: /opt/pipx
+
+      when: ssh_pipx_version is ansible.builtin.version('1.7.0', '>=')
 
   tags:
     - ssh
