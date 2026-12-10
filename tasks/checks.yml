@@ -536,18 +536,108 @@
             - ssh_q_host_key_algorithms.rc == 0
             - ssh_q_host_key_algorithms.stdout_lines | length > 0
 
-        - name: SSH host keys checks
-          ansible.builtin.include_tasks: check_host_key.yml
-          loop: "{{ ssh_host_keys }}"
-          loop_control:
-            loop_var: ssh_host_key
-            label: "{{ ssh_host_key.name }}"
-          when: ssh_host_keys is defined
-
       when: >-
         (ssh_cnf is not defined) or
         ((ssh_cnf is defined) and
         (ssh_cnf.hostkeyalgorithms | ansible.builtin.difference(ssh_host_key_algorithms) != []))
+
+    - name: Check ssh-keygen for types of keys it can generated
+      block:
+
+        - name: Run ssh-keygen --help
+          ansible.builtin.command:
+            cmd: ssh-keygen --help
+          check_mode: false
+          changed_when: false
+          register: ssh_keygen_help
+          # This always fails as the command doesn't (yet) have a --help option
+          failed_when: ssh_keygen_help.rc != 1
+
+        - name: Debug ssh_keygen_help.stderr_lines
+          ansible.builtin.debug:
+            var: ssh_keygen_help.stderr_lines
+            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
+          tags:
+            - debug
+
+        - name: Set a fact for the ssh-keygen host key types that can be generated
+          ansible.builtin.set_fact:
+            ssh_keygen_types: >-
+              {{ (ssh_keygen_help.stderr_lines
+              | ansible.builtin.select('ansible.builtin.regex', '^\s+[[]-t'))[0]
+              | ansible.builtin.regex_replace('^\s+[[]-t[ ]')
+              | ansible.builtin.regex_replace('[]]$')
+              | ansible.builtin.split('|')
+              | ansible.builtin.map('ansible.builtin.trim') }}
+
+        - name: Debug ssh_keygen_types
+          ansible.builtin.debug:
+            var: ssh_keygen_types
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
+          tags:
+            - debug
+
+        - name: Debug SSH host keys required
+          ansible.builtin.debug:
+            msg: >-
+              {{ ssh_host_keys | community.general.json_query(ssh_jpq.host_key_types) }}
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
+
+        - name: Set a fact for the SSH host keys that ssh-keygen can't generate
+          ansible.builtin.set_fact:
+            ssh_ssh_host_keys_unavailable: >-
+              {{ ssh_host_keys | community.general.json_query(ssh_jpq.host_key_types)
+              | ansible.builtin.difference(ssh_keygen_types) }}
+
+        - name: Debug SSH host keys that can't be generated
+          ansible.builtin.debug:
+            var: ssh_ssh_host_keys_unavailable
+            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+          tags:
+            - debug
+
+        - name: Set a fact for the JMESPath query to reject unavailable SSH host key types
+          ansible.builtin.set_fact:
+            ssh_json_query_host_key_keep: >-
+              {{ ssh_ssh_host_keys_unavailable
+              | ansible.builtin.map('regex_replace', '^', ssh_ssh_host_key_unavailable_start)
+              | ansible.builtin.map('regex_replace', '$', ssh_ssh_host_key_unavailable_end)
+              | ansible.builtin.join('|') }}
+          vars:
+            ssh_ssh_host_key_unavailable_start: "[?name!='"
+            ssh_ssh_host_key_unavailable_end: "']"
+
+        - name: Debug ssh_json_query_host_key_keep
+          ansible.builtin.debug:
+            var: ssh_json_query_host_key_keep
+            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+          tags:
+            - debug
+
+        - name: Set a fact for the host keys should be present
+          ansible.builtin.set_fact:
+            ssh_host_keys_required: >-
+              {{ ssh_host_keys
+              | community.general.json_query(ssh_json_query_host_key_keep) }}
+          when:
+            - ssh_ssh_host_keys_unavailable is ansible.builtin.defined
+            - ssh_ssh_host_keys_unavailable != {}
+
+        - name: Debug ssh_host_keys_required
+          ansible.builtin.debug:
+            var: ssh_host_keys_required
+            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+
+        - name: SSH host keys checks for required keys
+          ansible.builtin.include_tasks: check_host_key.yml
+          loop: "{{ ssh_host_keys_required }}"
+          loop_control:
+            loop_var: ssh_host_key
+            label: "{{ ssh_host_key.name }}"
+
+      when:
+        - ssh_host_keys is defined
+        - ssh_host_keys != []
 
     - name: SSH kex algorithm checks
       block:
@@ -936,93 +1026,6 @@
           (ssh_cnf is not defined) or
           ((ssh_cnf is defined) and
           (ssh_cnf.listenaddress | ansible.builtin.difference(ssh_listen_addr_port) != []))
-
-    - name: Check ssh-keygen for the types of host keys that can be generated
-      block:
-
-        - name: Run ssh-keygen --help
-          ansible.builtin.command:
-            cmd: ssh-keygen --help
-          check_mode: false
-          changed_when: false
-          register: ssh_keygen_help
-          # This always fails as the command doesn't (yet) have a --help option
-          failed_when: ssh_keygen_help.rc != 1
-
-        - name: Debug ssh_keygen_help.stderr_lines
-          ansible.builtin.debug:
-            var: ssh_keygen_help.stderr_lines
-            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
-          tags:
-            - debug
-
-        - name: Set a fact for the ssh-keygen host key types that can be generated
-          ansible.builtin.set_fact:
-            ssh_keygen_types: >-
-              {{ (ssh_keygen_help.stderr_lines
-              | ansible.builtin.select('ansible.builtin.regex', '^\s+[[]-t'))[0]
-              | ansible.builtin.regex_replace('^\s+[[]-t[ ]')
-              | ansible.builtin.regex_replace('[]]$')
-              | ansible.builtin.split('|')
-              | ansible.builtin.map('ansible.builtin.trim') }}
-
-        - name: Debug ssh_keygen_types
-          ansible.builtin.debug:
-            var: ssh_keygen_types
-            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
-          tags:
-            - debug
-
-        - name: Debug SSH host keys required
-          ansible.builtin.debug:
-            msg: >-
-              {{ ssh_host_keys | community.general.json_query(ssh_jpq.host_key_types) }}
-            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
-
-        - name: Set a fact for the SSH host keys that ssh-keygen can't generate
-          ansible.builtin.set_fact:
-            ssh_ssh_host_keys_unavailable: >-
-              {{ ssh_host_keys | community.general.json_query(ssh_jpq.host_key_types)
-              | ansible.builtin.difference(ssh_keygen_types) }}
-
-        - name: Debug SSH host keys that can't be generated
-          ansible.builtin.debug:
-            var: ssh_ssh_host_keys_unavailable
-            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-          tags:
-            - debug
-
-        - name: Set a fact for the JMESPath query to reject unavailable SSH host key types
-          ansible.builtin.set_fact:
-            ssh_json_query_host_key_keep: >-
-              {{ ssh_ssh_host_keys_unavailable
-              | ansible.builtin.map('regex_replace', '^', ssh_ssh_host_key_unavailable_start)
-              | ansible.builtin.map('regex_replace', '$', ssh_ssh_host_key_unavailable_end)
-              | ansible.builtin.join('|') }}
-          vars:
-            ssh_ssh_host_key_unavailable_start: "[?name!='"
-            ssh_ssh_host_key_unavailable_end: "']"
-
-        - name: Debug ssh_json_query_host_key_keep
-          ansible.builtin.debug:
-            var: ssh_json_query_host_key_keep
-            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-          tags:
-            - debug
-
-        - name: Set a fact for the host keys should be present
-          ansible.builtin.set_fact:
-            ssh_host_keys_required: >-
-              {{ ssh_host_keys
-              | community.general.json_query(ssh_json_query_host_key_keep) }}
-          when:
-            - ssh_ssh_host_keys_unavailable is ansible.builtin.defined
-            - ssh_ssh_host_keys_unavailable != {}
-
-        - name: Debug ssh_host_keys_required
-          ansible.builtin.debug:
-            var: ssh_host_keys_required
-            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
 
   tags:
     - ssh

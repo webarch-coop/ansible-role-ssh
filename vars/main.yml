@@ -12,11 +12,12 @@ ssh_apt_backports: "{{ ansible_facts.distribution_release }}-backports"
 
 # JMESPath queries
 ssh_jpq:
+  # NOTE the way in which these queries are quoted is not an accident!
   listening_addresses: "[?name=='sshd'].address"
   listening_ports: "[?name=='sshd'].port"
   not_listening_ports: "[?name!='sshd'].port"
-  ssh_service: "services.['ssh.service']|[0]"
-  sshd_service: "services.['sshd.service']|[0]"
+  ssh_service: 'services.["ssh.service"]|[0]'
+  sshd_service: 'services.["sshd.service"]|[0]'
   systemd: "[?name!='systemd']"
   host_key_types: "[?state!='absent'].name"
 

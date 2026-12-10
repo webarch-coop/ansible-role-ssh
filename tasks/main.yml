@@ -99,12 +99,13 @@
     - name: OpenSSH present
       ansible.builtin.include_tasks: install.yml
 
-    - name: SSH host keys configured
+    - name: Required SSH host keys configured
       ansible.builtin.include_tasks: host_key.yml
-      when: >-
-        (ssh_host_key.state is not ansible.builtin.defined) or
-        (ssh_host_key.state == "present")
-      loop: "{{ ssh_host_keys }}"
+      # when: >-
+      #   (ssh_host_key.state is not ansible.builtin.defined) or
+      #   (ssh_host_key.state == "present")
+      # loop: "{{ ssh_host_keys }}"
+      loop: "{{ ssh_host_keys_required }}"
       loop_control:
         loop_var: ssh_host_key
         label: "{{ ssh_host_key.name }}"

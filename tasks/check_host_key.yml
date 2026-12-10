@@ -53,7 +53,8 @@
         - ssh_host_key.name == "ecdsa"
         - >-
           (ssh_host_key.state is not ansible.builtin.defined | ansible.builtin.bool) or
-          ((ssh_host_key.state is ansible.builtin.defined | ansible.builtin.bool) and (ssh_host_key.state == "present"))
+          ((ssh_host_key.state is ansible.builtin.defined | ansible.builtin.bool) and
+          (ssh_host_key.state == "present"))
 
     - name: Bit should not be defined for ECDSA-SK, Ed25519 and Ed25519-SK SSH keys
       ansible.builtin.assert:

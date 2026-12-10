@@ -17,7 +17,7 @@
     - name: Debug SSH service status
       ansible.builtin.debug:
         msg: "{{ ansible_facts | community.general.json_query(ssh_jpq.ssh_service) }}"
-        verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+        # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
       tags:
         - debug
 
