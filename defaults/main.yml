@@ -26,27 +26,35 @@ ssh_ciphers:
 # This list is taken from the default list here:
 # https://man.openbsd.org/sshd_config#HostKeyAlgorithms
 ssh_host_key_algorithms:
-  - ssh-ed25519-cert-v01@openssh.com
   - sk-ssh-ed25519-cert-v01@openssh.com
-  - sk-ecdsa-sha2-nistp384-cert-v01@openssh.com
-  - sk-ecdsa-sha2-nistp256-cert-v01@openssh.com
-  - webauthn-sk-ecdsa-sha2-nistp384-cert-v01@openssh.com
-  - webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com
+  - ssh-ed25519-cert-v01@openssh.com
   - rsa-sha2-512-cert-v01@openssh.com
   - rsa-sha2-256-cert-v01@openssh.com
-  - ssh-mldsa44-ed25519-cert
-  - ssh-ed25519
-  - ecdsa-sha2-nistp256
-  - ecdsa-sha2-nistp384
-  - ecdsa-sha2-nistp521
   - sk-ssh-ed25519@openssh.com
-  - sk-ecdsa-sha2-nistp384@openssh.com
-  - sk-ecdsa-sha2-nistp256@openssh.com
-  - webauthn-sk-ecdsa-sha2-nistp384@openssh.com
-  - webauthn-sk-ecdsa-sha2-nistp256@openssh.com
+  - ssh-ed25519
   - rsa-sha2-512
   - rsa-sha2-256
-  - ssh-mldsa44-ed25519
+  # - ssh-ed25519-cert-v01@openssh.com
+  # - sk-ssh-ed25519-cert-v01@openssh.com
+  # - sk-ecdsa-sha2-nistp384-cert-v01@openssh.com
+  # - sk-ecdsa-sha2-nistp256-cert-v01@openssh.com
+  # - webauthn-sk-ecdsa-sha2-nistp384-cert-v01@openssh.com
+  # - webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com
+  # - rsa-sha2-512-cert-v01@openssh.com
+  # - rsa-sha2-256-cert-v01@openssh.com
+  # - ssh-mldsa44-ed25519-cert
+  # - ssh-ed25519
+  # - ecdsa-sha2-nistp256
+  # - ecdsa-sha2-nistp384
+  # - ecdsa-sha2-nistp521
+  # - sk-ssh-ed25519@openssh.com
+  # - sk-ecdsa-sha2-nistp384@openssh.com
+  # - sk-ecdsa-sha2-nistp256@openssh.com
+  # - webauthn-sk-ecdsa-sha2-nistp384@openssh.com
+  # - webauthn-sk-ecdsa-sha2-nistp256@openssh.com
+  # - rsa-sha2-512
+  # - rsa-sha2-256
+  # - ssh-mldsa44-ed25519
   # - ecdsa-sha2-nistp256-cert-v01@openssh.com
   # - ecdsa-sha2-nistp384-cert-v01@openssh.com
   # - ecdsa-sha2-nistp521-cert-v01@openssh.com

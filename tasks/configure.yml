@@ -120,15 +120,31 @@
 
       rescue:
 
+        - name: Test config that fails to valisate present
+          ansible.builtin.template:
+            src: templates/sshd_config.j2
+            dest: /etc/ssh/.sshd_config.ansible.test
+            mode: "0600"
+            owner: root
+            group: root
+
+        - name: Print standard out from the test of the proposed configuration
+          ansible.builtin.debug:
+            var: ssh_config_test.stdout_lines
+          when: ssh_config_test.stdout is ansible.builtin.defined
+
         - name: Print standard error from the test of the proposed configuration
           ansible.builtin.debug:
-            var: ssh_config_test.stderr
+            var: ssh_config_test.stderr_lines
+          when: ssh_config_test.stderr is ansible.builtin.defined
 
         - name: Fail because the generated test sshd_config does not validate
           ansible.builtin.fail:
             msg:
               - "The proposed new SSH configuration did not validate, see the errors above."
               - "The failed configuration has been written to /etc/ssh/.sshd_config.new"
+              - "The failed configuration can be tested using"
+              - "/usr/sbin/sshd -t -dd -f /etc/ssh/.sshd_config.ansible.test"
 
     - name: Apply the SSH server configuration
       block:
