@@ -68,8 +68,8 @@
     - name: Include ssh-audit builtin policy tasks
       ansible.builtin.include_tasks: ssh_audit_builtin.yml
       when: >-
-        ( ssh_audit_local_policy_present is not defined ) or
-        ( not ssh_audit_local_policy_present | bool )
+        (ssh_audit_local_policy_present is not defined) or
+        (not ssh_audit_local_policy_present | bool)
 
   when:
     - ssh_audit is defined

@@ -304,6 +304,8 @@ argument_specs:
         description: A list of allowed message authentication code algorithms for MACs.
         # https://man.openbsd.org/sshd_config#MACs
         choices:
+          - mlkem768nistp256-sha256
+          - ssh-mldsa44-ed25519@openssh.com
           - hmac-md5
           - hmac-md5-96
           - hmac-sha1

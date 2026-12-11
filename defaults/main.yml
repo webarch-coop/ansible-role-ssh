@@ -13,92 +13,73 @@
 # Set ssh to true for the tasks in this role to be run
 ssh: false
 
-# Set ssh_audit to true to run SSH auditing tasks
-ssh_audit: true
+# This list is taken from the default list here:
+# https://man.openbsd.org/sshd_config#Ciphers
+ssh_ciphers:
+  - chacha20-poly1305@openssh.com
+  - aes128-gcm@openssh.com
+  - aes256-gcm@openssh.com
+  - aes128-ctr
+  - aes192-ctr
+  - aes256-ctr
 
-# Set ssh_audit_version to latest or master
-ssh_audit_version: master
+# This list is taken from the default list here:
+# https://man.openbsd.org/sshd_config#HostKeyAlgorithms
+ssh_host_key_algorithms:
+  - ssh-ed25519-cert-v01@openssh.com
+  - sk-ssh-ed25519-cert-v01@openssh.com
+  - sk-ecdsa-sha2-nistp384-cert-v01@openssh.com
+  - sk-ecdsa-sha2-nistp256-cert-v01@openssh.com
+  - webauthn-sk-ecdsa-sha2-nistp384-cert-v01@openssh.com
+  - webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com
+  - rsa-sha2-512-cert-v01@openssh.com
+  - rsa-sha2-256-cert-v01@openssh.com
+  - ssh-mldsa44-ed25519-cert
+  - ssh-ed25519
+  - ecdsa-sha2-nistp256
+  - ecdsa-sha2-nistp384
+  - ecdsa-sha2-nistp521
+  - sk-ssh-ed25519@openssh.com
+  - sk-ecdsa-sha2-nistp384@openssh.com
+  - sk-ecdsa-sha2-nistp256@openssh.com
+  - webauthn-sk-ecdsa-sha2-nistp384@openssh.com
+  - webauthn-sk-ecdsa-sha2-nistp256@openssh.com
+  - rsa-sha2-512
+  - rsa-sha2-256
+  - ssh-mldsa44-ed25519
+  # - ecdsa-sha2-nistp256-cert-v01@openssh.com
+  # - ecdsa-sha2-nistp384-cert-v01@openssh.com
+  # - ecdsa-sha2-nistp521-cert-v01@openssh.com
 
-# Set ssh_audit_fail to false to skip failing when config pass the ssh-audit policy
-ssh_audit_fail: true
+# This list is taken from the default list here:
+# https://man.openbsd.org/sshd_config#KexAlgorithms
+ssh_kex_algorithms:
+  - mlkem768x25519-sha256
+  - sntrup761x25519-sha512
+  - sntrup761x25519-sha512@openssh.com
+  # Omitted for ssh-audit
+  # - curve25519-sha256
+  # - curve25519-sha256@libssh.org
+  # - ecdh-sha2-nistp256
+  # - ecdh-sha2-nistp384
+  # - ecdh-sha2-nistp521
 
-# Options to pass to ssh-audit
-ssh_audit_options: "--no-colors --skip-rate-test --timeout={{ ssh_audit_timeout }}"
-
-# Timeout for ssh-audit in seconds
-ssh_audit_timeout: 60
-
-# A local SSH audit policy will be used if the ansible_facts.distribution_release is in the ssh_audit_local_policies list and a file exists in files/policies named ansible_facts.distribution_release plus a .txt extension
-ssh_audit_local_policies:
-  - path: /usr/local/share/ssh-audit/policies/buster.txt
-    state: absent
-  - path: /usr/local/share/ssh-audit/policies/bullseye.txt
-    state: absent
-  - path: /usr/local/share/ssh-audit/policies/bookworm.txt
-    state: present
-    content:
-      name: Bookworm
-      version: '1'
-      host_key_sizes: '{"rsa-sha2-256": {"hostkey_size": 4096}, "ssh-rsa": {"hostkey_size": 4096}, "rsa-sha2-512": {"hostkey_size": 4096}, "ssh-ed25519": {"hostkey_size": 256}}'
-      dh_modulus_sizes: '{"diffie-hellman-group-exchange-sha256": 4096}'
-      "host keys": rsa-sha2-512, rsa-sha2-256, ssh-ed25519
-      "optional host keys": ssh-ed25519-cert-v01@openssh.com, sk-ssh-ed25519@openssh.com, sk-ssh-ed25519-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com
-      "key exchanges": sntrup761x25519-sha512@openssh.com, curve25519-sha256, curve25519-sha256@libssh.org, diffie-hellman-group16-sha512, diffie-hellman-group18-sha512, diffie-hellman-group-exchange-sha256, ext-info-s, kex-strict-s-v00@openssh.com
-      ciphers: chacha20-poly1305@openssh.com, aes256-gcm@openssh.com, aes128-gcm@openssh.com, aes256-ctr, aes192-ctr, aes128-ctr
-      macs: hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, umac-128-etm@openssh.com
-  - path: /usr/local/share/ssh-audit/policies/jammy.txt
-    state: absent
-  - path: /usr/local/share/ssh-audit/policies/noble.txt
-    state: present
-    content:
-      name: Noble
-      version: '1'
-      host_key_sizes: '{"rsa-sha2-256": {"hostkey_size": 4096}, "ssh-rsa": {"hostkey_size": 4096}, "rsa-sha2-512": {"hostkey_size": 4096}, "ssh-ed25519": {"hostkey_size": 256}}'
-      dh_modulus_sizes: '{"diffie-hellman-group-exchange-sha256": 4096}'
-      "host keys": rsa-sha2-512, rsa-sha2-256, ssh-ed25519
-      "optional host keys": ssh-ed25519-cert-v01@openssh.com, sk-ssh-ed25519@openssh.com, sk-ssh-ed25519-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com
-      "key exchanges": sntrup761x25519-sha512@openssh.com, curve25519-sha256, curve25519-sha256@libssh.org, diffie-hellman-group16-sha512, diffie-hellman-group18-sha512, diffie-hellman-group-exchange-sha256, ext-info-s, kex-strict-s-v00@openssh.com
-      ciphers: chacha20-poly1305@openssh.com, aes256-gcm@openssh.com, aes128-gcm@openssh.com, aes256-ctr, aes192-ctr, aes128-ctr
-      macs: hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, umac-128-etm@openssh.com
-  - path: /usr/local/share/ssh-audit/policies/resolute.txt
-    state: present
-    content:
-      name: Resolute
-      version: '1'
-      host_key_sizes: '{"rsa-sha2-256": {"hostkey_size": 4096}, "ssh-rsa": {"hostkey_size": 4096}, "rsa-sha2-512": {"hostkey_size": 4096}, "ssh-ed25519": {"hostkey_size": 256}}'
-      dh_modulus_sizes: '{"diffie-hellman-group-exchange-sha256": 4096}'
-      "host keys": rsa-sha2-512, rsa-sha2-256, ssh-ed25519
-      "optional host keys": ssh-ed25519-cert-v01@openssh.com, sk-ssh-ed25519@openssh.com, sk-ssh-ed25519-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com
-      "key exchanges": sntrup761x25519-sha512@openssh.com, curve25519-sha256, curve25519-sha256@libssh.org, diffie-hellman-group16-sha512, diffie-hellman-group18-sha512, diffie-hellman-group-exchange-sha256, ext-info-s, kex-strict-s-v00@openssh.com
-      ciphers: chacha20-poly1305@openssh.com, aes256-gcm@openssh.com, aes128-gcm@openssh.com, aes256-ctr, aes192-ctr, aes128-ctr
-      macs: hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, umac-128-etm@openssh.com
-  - path: /usr/local/share/ssh-audit/policies/trixie.txt
-    state: present
-    content:
-      name: Trixie
-      version: '1'
-      host_key_sizes: '{"rsa-sha2-256": {"hostkey_size": 4096}, "ssh-rsa": {"hostkey_size": 4096}, "rsa-sha2-512": {"hostkey_size": 4096}, "ssh-ed25519": {"hostkey_size": 256}}'
-      dh_modulus_sizes: '{"diffie-hellman-group-exchange-sha256": 4096}'
-      "host keys": rsa-sha2-512, rsa-sha2-256, ssh-ed25519
-      "optional host keys": ssh-ed25519-cert-v01@openssh.com, sk-ssh-ed25519@openssh.com, sk-ssh-ed25519-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com
-      "key exchanges": sntrup761x25519-sha512@openssh.com, ext-info-s, kex-strict-s-v00@openssh.com
-      ciphers: chacha20-poly1305@openssh.com, aes256-gcm@openssh.com, aes128-gcm@openssh.com, aes256-ctr, aes192-ctr, aes128-ctr
-      macs: hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, umac-128-etm@openssh.com
-  - path: /usr/local/share/ssh-audit/policies/forky.txt
-    state: present
-    content:
-      name: Forky
-      version: '1'
-      host_key_sizes: '{"rsa-sha2-256": {"hostkey_size": 4096}, "ssh-rsa": {"hostkey_size": 4096}, "rsa-sha2-512": {"hostkey_size": 4096}, "ssh-ed25519": {"hostkey_size": 256}}'
-      dh_modulus_sizes: '{"diffie-hellman-group-exchange-sha256": 4096}'
-      "host keys": rsa-sha2-512, rsa-sha2-256, ssh-ed25519
-      "optional host keys": ssh-ed25519-cert-v01@openssh.com, sk-ssh-ed25519@openssh.com, sk-ssh-ed25519-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com
-      "key exchanges": sntrup761x25519-sha512@openssh.com, curve25519-sha256, curve25519-sha256@libssh.org, diffie-hellman-group16-sha512, diffie-hellman-group18-sha512, diffie-hellman-group-exchange-sha256, ext-info-s, kex-strict-s-v00@openssh.com
-      ciphers: chacha20-poly1305@openssh.com, aes256-gcm@openssh.com, aes128-gcm@openssh.com, aes256-ctr, aes192-ctr, aes128-ctr
-      macs: hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, umac-128-etm@openssh.com
-
-# If a ssh_audit_local_policy_file is defined that it will be used for auditing the server
-ssh_audit_local_policy_file: "/usr/local/share/ssh-audit/policies/{{ ansible_facts.distribution_release }}.txt"
+# This list is taken from the default list here:
+# https://man.openbsd.org/sshd_config#MACs
+ssh_macs:
+  - mlkem768nistp256-sha256
+  - ssh-mldsa44-ed25519@openssh.com
+  - umac-128-etm@openssh.com
+  - hmac-sha2-256-etm@openssh.com
+  - hmac-sha2-512-etm@openssh.com
+  # Omitted for ssh-audit
+  # - umac-64-etm@openssh.com
+  # - hmac-sha1-etm@openssh.com
+  # - umac-64@openssh.com
+  # - umac-128@openssh.com
+  # - hmac-sha2-256
+  # - hmac-sha2-512
+  # - hmac-sha1
 
 # https://man.openbsd.org/sshd_config#AllowAgentForwarding
 ssh_allow_agent_forwarding: false
@@ -133,31 +114,12 @@ ssh_check_fail: true
 # ssh_ci_ips:
 #   - 192.168.0.1
 
-# https://man.openbsd.org/sshd_config#Ciphers
-ssh_ciphers:
-  - chacha20-poly1305@openssh.com
-  - aes256-gcm@openssh.com
-  - aes128-gcm@openssh.com
-  - aes256-ctr
-  - aes192-ctr
-  - aes128-ctr
-
 # https://man.openbsd.org/sshd_config#DenyUsers
 # ssh_deny_users:
 #  - www-data
 
 # Add SSH configuration for git user for GitLab
 ssh_gitlab: false
-
-# https://man.openbsd.org/sshd_config#HostKeyAlgorithms
-ssh_host_key_algorithms:
-  - rsa-sha2-512
-  - rsa-sha2-512-cert-v01@openssh.com
-  - rsa-sha2-256
-  - rsa-sha2-256-cert-v01@openssh.com
-  - ssh-ed25519-cert-v01@openssh.com
-  - sk-ssh-ed25519@openssh.com
-  - sk-ssh-ed25519-cert-v01@openssh.com
 
 # https://man.openbsd.org/sshd_config#HostKey
 ssh_host_keys:
@@ -174,15 +136,6 @@ ssh_host_keys:
     path: /etc/ssh/ssh_host_ecdsa_key
   - name: ed25519
     path: /etc/ssh/ssh_host_ed25519_key
-
-# https://man.openbsd.org/sshd_config#KexAlgorithms
-ssh_kex_algorithms:
-  - mlkem768nistp256-sha256
-  - mlkem768x25519-sha256
-  - sntrup761x25519-sha512
-  - ssh-mldsa44-ed25519
-  - ssh-mldsa44-ed25519@openssh.com
-  - sntrup761x25519-sha512@openssh.com
 
 # https://man.openbsd.org/sshd_config#ListenAddress
 ssh_listen_addresses:
@@ -234,12 +187,6 @@ ssh_local_hosts_readme_host: |
   The above YAML can generated using `ssh-audit -j {{ ssh_local_hosts_hostname }} | jq .fingerprints | yq -P`
 
 # https://man.openbsd.org/sshd_config#MACs
-ssh_macs:
-  - hmac-sha2-256-etm@openssh.com
-  - hmac-sha2-512-etm@openssh.com
-  - umac-128-etm@openssh.com
-
-# https://man.openbsd.org/sshd_config#MACs
 # Use `append` for `+`, `head` for `^` and `remove` for `-` to be used as a
 # prefix to the array of MACs
 # ssh_mac_list_strategy:
@@ -280,4 +227,98 @@ ssh_stream_local_bind_unlink: false
 
 # SSH verify variables using the argument spec
 ssh_verify: true
+
+# Set ssh_audit to true to run SSH auditing tasks
+ssh_audit: true
+
+# Set ssh_audit_version to latest or master
+# The master install uses pipx and this fails on bookworm due to the pipx version
+# ssh_audit_version: master
+ssh_audit_version: >-
+  {%- if (ansible_facts.distribution_release is ansible.builtin.defined) and (ansible_facts.distribution_release == "trixie") -%}
+  master
+  {%- else -%}
+  latest
+  {%- endif -%}
+
+# Set ssh_audit_fail to false to skip failing when config pass the ssh-audit policy
+ssh_audit_fail: true
+
+# Options to pass to ssh-audit
+ssh_audit_options: "--no-colors --skip-rate-test --timeout={{ ssh_audit_timeout }}"
+
+# Timeout for ssh-audit in seconds
+ssh_audit_timeout: 60
+
+# A local SSH audit policy will be used if the ansible_facts.distribution_release is in the ssh_audit_local_policies list and a file exists in files/policies named ansible_facts.distribution_release plus a .txt extension
+ssh_audit_local_policies:
+  - path: /usr/local/share/ssh-audit/policies/buster.txt
+    state: absent
+  - path: /usr/local/share/ssh-audit/policies/bullseye.txt
+    state: absent
+  - path: /usr/local/share/ssh-audit/policies/bookworm.txt
+    state: present
+    content:
+      name: Bookworm
+      version: '1'
+      host_key_sizes: '{"rsa-sha2-256": {"hostkey_size": 4096}, "ssh-rsa": {"hostkey_size": 4096}, "rsa-sha2-512": {"hostkey_size": 4096}, "ssh-ed25519": {"hostkey_size": 256}}'
+      dh_modulus_sizes: '{"diffie-hellman-group-exchange-sha256": 4096}'
+      "host keys": rsa-sha2-512, rsa-sha2-256, ssh-ed25519
+      "optional host keys": ssh-ed25519-cert-v01@openssh.com, sk-ssh-ed25519@openssh.com, sk-ssh-ed25519-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com
+      "key exchanges": sntrup761x25519-sha512@openssh.com, diffie-hellman-group16-sha512, diffie-hellman-group18-sha512, diffie-hellman-group-exchange-sha256, ext-info-s, kex-strict-s-v00@openssh.com
+      ciphers: chacha20-poly1305@openssh.com, aes256-gcm@openssh.com, aes128-gcm@openssh.com, aes256-ctr, aes192-ctr, aes128-ctr
+      macs: hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, umac-128-etm@openssh.com
+  - path: /usr/local/share/ssh-audit/policies/jammy.txt
+    state: absent
+  - path: /usr/local/share/ssh-audit/policies/noble.txt
+    state: present
+    content:
+      name: Noble
+      version: '1'
+      host_key_sizes: '{"rsa-sha2-256": {"hostkey_size": 4096}, "ssh-rsa": {"hostkey_size": 4096}, "rsa-sha2-512": {"hostkey_size": 4096}, "ssh-ed25519": {"hostkey_size": 256}}'
+      dh_modulus_sizes: '{"diffie-hellman-group-exchange-sha256": 4096}'
+      "host keys": rsa-sha2-512, rsa-sha2-256, ssh-ed25519
+      "optional host keys": ssh-ed25519-cert-v01@openssh.com, sk-ssh-ed25519@openssh.com, sk-ssh-ed25519-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com
+      "key exchanges": sntrup761x25519-sha512@openssh.com, diffie-hellman-group16-sha512, diffie-hellman-group18-sha512, diffie-hellman-group-exchange-sha256, ext-info-s, kex-strict-s-v00@openssh.com
+      ciphers: chacha20-poly1305@openssh.com, aes256-gcm@openssh.com, aes128-gcm@openssh.com, aes256-ctr, aes192-ctr, aes128-ctr
+      macs: hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, umac-128-etm@openssh.com
+  - path: /usr/local/share/ssh-audit/policies/resolute.txt
+    state: present
+    content:
+      name: Resolute
+      version: '1'
+      host_key_sizes: '{"rsa-sha2-256": {"hostkey_size": 4096}, "ssh-rsa": {"hostkey_size": 4096}, "rsa-sha2-512": {"hostkey_size": 4096}, "ssh-ed25519": {"hostkey_size": 256}}'
+      dh_modulus_sizes: '{"diffie-hellman-group-exchange-sha256": 4096}'
+      "host keys": rsa-sha2-512, rsa-sha2-256, ssh-ed25519
+      "optional host keys": ssh-ed25519-cert-v01@openssh.com, sk-ssh-ed25519@openssh.com, sk-ssh-ed25519-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com
+      "key exchanges": sntrup761x25519-sha512@openssh.com, diffie-hellman-group16-sha512, diffie-hellman-group18-sha512, diffie-hellman-group-exchange-sha256, ext-info-s, kex-strict-s-v00@openssh.com
+      ciphers: chacha20-poly1305@openssh.com, aes256-gcm@openssh.com, aes128-gcm@openssh.com, aes256-ctr, aes192-ctr, aes128-ctr
+      macs: hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, umac-128-etm@openssh.com
+  - path: /usr/local/share/ssh-audit/policies/trixie.txt
+    state: present
+    content:
+      name: Trixie
+      version: '1'
+      host_key_sizes: '{"rsa-sha2-256": {"hostkey_size": 4096}, "ssh-rsa": {"hostkey_size": 4096}, "rsa-sha2-512": {"hostkey_size": 4096}, "ssh-ed25519": {"hostkey_size": 256}}'
+      dh_modulus_sizes: '{"diffie-hellman-group-exchange-sha256": 4096}'
+      "host keys": rsa-sha2-512, rsa-sha2-256, ssh-ed25519
+      "optional host keys": ssh-ed25519-cert-v01@openssh.com, sk-ssh-ed25519@openssh.com, sk-ssh-ed25519-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com
+      "key exchanges": sntrup761x25519-sha512@openssh.com, ext-info-s, kex-strict-s-v00@openssh.com
+      ciphers: chacha20-poly1305@openssh.com, aes256-gcm@openssh.com, aes128-gcm@openssh.com, aes256-ctr, aes192-ctr, aes128-ctr
+      macs: hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, umac-128-etm@openssh.com
+  - path: /usr/local/share/ssh-audit/policies/forky.txt
+    state: present
+    content:
+      name: Forky
+      version: '1'
+      host_key_sizes: '{"rsa-sha2-256": {"hostkey_size": 4096}, "ssh-rsa": {"hostkey_size": 4096}, "rsa-sha2-512": {"hostkey_size": 4096}, "ssh-ed25519": {"hostkey_size": 256}}'
+      dh_modulus_sizes: '{"diffie-hellman-group-exchange-sha256": 4096}'
+      "host keys": rsa-sha2-512, rsa-sha2-256, ssh-ed25519
+      "optional host keys": ssh-ed25519-cert-v01@openssh.com, sk-ssh-ed25519@openssh.com, sk-ssh-ed25519-cert-v01@openssh.com, rsa-sha2-256-cert-v01@openssh.com, rsa-sha2-512-cert-v01@openssh.com
+      "key exchanges": sntrup761x25519-sha512@openssh.com, diffie-hellman-group16-sha512, diffie-hellman-group18-sha512, diffie-hellman-group-exchange-sha256, ext-info-s, kex-strict-s-v00@openssh.com
+      ciphers: chacha20-poly1305@openssh.com, aes256-gcm@openssh.com, aes128-gcm@openssh.com, aes256-ctr, aes192-ctr, aes128-ctr
+      macs: hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, umac-128-etm@openssh.com
+
+# If a ssh_audit_local_policy_file is defined that it will be used for auditing the server
+ssh_audit_local_policy_file: "/usr/local/share/ssh-audit/policies/{{ ansible_facts.distribution_release }}.txt"
 ...

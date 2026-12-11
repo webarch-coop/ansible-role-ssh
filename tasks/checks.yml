@@ -325,6 +325,13 @@
               ansible.builtin.set_fact:
                 ssh_ciphers_omit: "{{ ssh_ciphers | ansible.builtin.difference(ssh_ciphers_available) }}"
 
+            - name: Debug the list of SSH ciphers to omit
+              ansible.builtin.debug:
+                var: ssh_ciphers_omit
+                verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+              tags:
+                - debug
+
             - name: Omit unsupported SSH ciphers
               block:
 
@@ -350,7 +357,9 @@
                       - ssh_ciphers != []
                     quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
 
-              when: ssh_ciphers_omit != []
+              when:
+                - ssh_ciphers_omit is ansible.builtin.defined
+                - ssh_ciphers_omit != []
 
             - name: Check that the ciphers wanted are available
               ansible.builtin.assert:
@@ -492,6 +501,13 @@
               ansible.builtin.set_fact:
                 ssh_host_key_algorithms_omit: "{{ ssh_host_key_algorithms | ansible.builtin.difference(ssh_host_key_algorithms_available) }}"
 
+            - name: Debug the list of SSH host key algorithms to be omitted
+              ansible.builtin.debug:
+                var: ssh_host_key_algorithms_omit
+                verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+              tags:
+                - debug
+
             - name: Omit unsupported SSH host key algorithms
               block:
 
@@ -504,7 +520,7 @@
                 - name: Omit unsupported SSH host key algorithms
                   ansible.builtin.set_fact:
                     ssh_host_key_algorithms: "{{ ssh_host_key_algorithms | reject('search', ssh_host_key_algorithm_omit) }}"
-                  loop: "{{ ssh_ciphers_omit }}"
+                  loop: "{{ ssh_host_key_algorithms_omit }}"
                   loop_control:
                     loop_var: ssh_host_key_algorithm_omit
 
@@ -521,7 +537,9 @@
                       - ssh_host_key_algorithms != []
                     quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
 
-              when: ssh_host_key_algorithms_omit != []
+              when:
+                - ssh_host_key_algorithms_omit is ansible.builtin.defined
+                - ssh_host_key_algorithms_omit != []
 
             - name: Check that the host key algorithms wanted are available
               ansible.builtin.assert:
