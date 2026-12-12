@@ -51,12 +51,14 @@
       ansible.builtin.template:
         src: ssh_audit_local_policy.txt.j2
         dest: "{{ ssh_audit_local_policy.path }}"
-        mode: "0655"
+        mode: "0644"
         owner: root
         group: root
       when:
         - ssh_audit_local_policy.state is defined
         - ssh_audit_local_policy.state == "present"
+        - ssh_audit_local_policy.content is defined
+        - ssh_audit_local_policy.path is defined
 
   when:
     - ssh_audit is defined
