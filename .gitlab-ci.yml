@@ -39,10 +39,10 @@ before_script:
   - molecule --version
 stages:
   - lint
+  - bookworm
+  - trixie
   - forky
   - resolute
-  - trixie
-  - bookworm
   - noble
 lint:
   image: registry.git.coop/webarch/containers/images/trixie:20261202
