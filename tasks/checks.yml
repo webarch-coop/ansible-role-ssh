@@ -554,10 +554,10 @@
             - ssh_q_host_key_algorithms.rc == 0
             - ssh_q_host_key_algorithms.stdout_lines | length > 0
 
-      when: >-
-        (ssh_cnf is not defined) or
-        ((ssh_cnf is defined) and
-        (ssh_cnf.hostkeyalgorithms | ansible.builtin.difference(ssh_host_key_algorithms) != []))
+      # when: >-
+      #   (ssh_cnf is not defined) or
+      #   ((ssh_cnf is defined) and
+      #   (ssh_cnf.hostkeyalgorithms | ansible.builtin.difference(ssh_host_key_algorithms) != []))
 
     - name: Check ssh-keygen for types of keys it can generated
       block:
@@ -749,10 +749,10 @@
             - ssh_q_kex_algorithms.rc == 0
             - ssh_q_kex_algorithms.stdout_lines | length > 0
 
-      when: >-
-        (ssh_cnf is not defined) or
-        ((ssh_cnf is defined) and
-        (ssh_cnf.kexalgorithms | ansible.builtin.difference(ssh_kex_algorithms) != []))
+      # when: >-
+      #   (ssh_cnf is not defined) or
+      #   ((ssh_cnf is defined) and
+      #   (ssh_cnf.kexalgorithms | ansible.builtin.difference(ssh_kex_algorithms) != []))
 
     - name: Debug the listening IP addresses and ports
       ansible.builtin.debug:
