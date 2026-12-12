@@ -68,21 +68,50 @@ argument_specs:
                 type: str
                 required: true
                 description: The version of this policy (displayed in the output during scans), may be any value.
+              allow_algorithm_subset_and_reordering:
+                type: bool
+                required: false
+                description: >-
+                  When false, host keys, kex, ciphers, and MAC lists must match exactly.  When
+                  true, the target host may support a subset of the specified algorithms and/or
+                  algorithms may appear in a different order; this feature is useful for
+                  specifying a baseline and allowing some hosts the option to implement stricter
+                  controls.  A value of true automatically sets
+                  "allow_hostkey_subset_and_reordering" to true as well.
+              allow_hostkey_subset_and_reordering:
+                type: bool
+                required: false
+                description: >-
+                  When false, the host key list must match exactly.  When true, the target host
+                  may support a subset of the specified host keys and/or the keys may appear in a
+                  different order.
+              allow_larger_keys:
+                type: bool
+                required: false
+                description: >-
+                  When false, host keys, CA keys, and Diffie-Hellman key sizes must exactly match
+                  what's specified in this policy.  When true, target systems are allowed to have
+                  larger keys; this feature is useful for specifying a baseline and allowing some
+                  hosts the option to implement stricter controls.
               banner:
                 type: str
                 required: false
-                description: Optional banner that must match exactly.
+                description: >-
+                  The banner that must match exactly.  Commented out to ignore banners, since
+                  minor variability in the banner is sometimes normal.
               compressions:
                 type: str
                 required: false
-                description: Optional compression options that must match exactly (order matters).
+                description: >-
+                  The compression options that must match exactly (order matters).  Commented out
+                  to ignore by default.
               host_key_sizes:
                 type: str
                 required: true
                 description: Dictionary containing all host key and size information.
               dh_modulus_sizes:
                 type: str
-                required: true
+                required: false
                 description: Group exchange DH modulus sizes.
               "host keys":
                 type: str
@@ -237,6 +266,8 @@ argument_specs:
           - ecdh-sha2-nistp384
           - ecdh-sha2-nistp521
           - ext-info-s
+          - gss-curve25519-sha256-
+          - gss-group16-sha512-
           - kex-strict-s-v00@openssh.com
           - mlkem768nistp256-sha256
           - mlkem768x25519-sha256

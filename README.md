@@ -38,6 +38,17 @@ See the [chroot role](https://git.coop/webarch/chroot) for the Debian chroot imp
 
 The content of the private key and the known hosts files can be used as GitLab CI env vars for SSH'ing to the server as `root` but only from the listed IP addresses.
 
+## Local SSH audit policies
+
+To generate a custom policy configure and test a server and then save the policy:
+
+```bash
+ssh-audit -M /tmp/ssh_audit.policy.ini localhost
+# Wrote policy to /tmp/ssh_audit.policy.ini.  Customize as necessary, then run a policy scan with -P option.
+```
+
+Then use the results to update the `ssh_audit_local_policies` list of dictionaries.
+
 ## Notes
 
 Get the current configuration as YAML using [the jc sshd parser](https://github.com/kellyjonbrazil/jc/issues/282):
