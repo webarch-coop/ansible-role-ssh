@@ -27,6 +27,20 @@
         - (ansible_facts | community.general.json_query(ssh_jpq.ssh_service)).status == "enabled"
         - (ansible_facts | community.general.json_query(ssh_jpq.ssh_service)).state == "running"
 
+    - name: SSH audit local policies absent
+      ansible.builtin.file:
+        path: "{{ ssh_audit_local_policy.path }}"
+        state: absent
+      loop: "{{ ssh_audit_local_policies }}"
+      loop_control:
+        loop_var: ssh_audit_local_policy
+        label: "{{ ssh_audit_local_policy.path }}"
+      when:
+        - ssh_audit_local_policies is defined
+        - ssh_audit_local_policies != []
+        - ssh_audit_local_policy.state is ansible.builtin.defined
+        - ssh_audit_local_policy.state == "absent"
+
     - name: SSH audit local policies present
       ansible.builtin.include_tasks: ssh_audit_policies.yml
       loop: "{{ ssh_audit_local_policies }}"
@@ -36,6 +50,10 @@
       when:
         - ssh_audit_local_policies is defined
         - ssh_audit_local_policies != []
+        - ssh_audit_local_policy.state is ansible.builtin.defined
+        - ssh_audit_local_policy.state == "present"
+        - ssh_audit_local_policy.content is ansible.builtin.defined
+        - ssh_audit_local_policy.content.name is ansible.builtin.defined
 
     - name: Check if the specified local SSH audit policy file is present
       ansible.builtin.stat:
