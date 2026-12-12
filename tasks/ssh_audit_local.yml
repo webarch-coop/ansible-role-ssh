@@ -84,7 +84,7 @@
         that:
           - ssh_audit_local_policy_result.passed | bool
         quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
-        fail_msg: "{{ ssh_audit_local_policy_result.errors }}"
+        fail_msg: "{{ ssh_audit_local_policy_result.errors | ansible.builtin.join(' ') }}"
           # - "The ssh-audit policy check failed, you can check manually using the following command"
           # - "ssh-audit --timeout={{ ssh_audit_timeout }} -P '{{ ssh_audit_local_policy_file }}' {{ ssh_localhost }}"
           # - "{{ ssh_audit_local_policy_result.errors | ansible.builtin.default('No errors') }}"
