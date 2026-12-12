@@ -87,6 +87,7 @@
         fail_msg:
           - "The ssh-audit policy check failed, you can check manually using the following command"
           - "ssh-audit --timeout={{ ssh_audit_timeout }} -P '{{ ssh_audit_local_policy_file }}' {{ ssh_localhost }}"
+          - "{{ ssh_audit_local_policy_result.errors | ansible.builtin.default('No errors') }}"
       when:
         - ssh_first_check is defined
         - not ssh_first_check | bool
