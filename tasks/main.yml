@@ -101,14 +101,13 @@
 
     - name: Required SSH host keys configured
       ansible.builtin.include_tasks: host_key.yml
-      # when: >-
-      #   (ssh_host_key.state is not ansible.builtin.defined) or
-      #   (ssh_host_key.state == "present")
-      # loop: "{{ ssh_host_keys }}"
       loop: "{{ ssh_host_keys_required }}"
       loop_control:
         loop_var: ssh_host_key
         label: "{{ ssh_host_key.name }}"
+      when:
+        - ssh_host_keys_required is ansible.builtin.defined
+        - ssh_host_keys_required != []
 
     - name: SSH allow groups present
       ansible.builtin.group:
@@ -117,7 +116,9 @@
       loop: "{{ ssh_allow_groups }}"
       loop_control:
         loop_var: ssh_allow_group
-      when: (ssh_allow_groups is defined) and (ssh_allow_groups != [])
+      when:
+        - ssh_allow_groups is ansible.builtin.defined
+        - ssh_allow_groups != []
 
     - name: Diffie-Hellman moduli which are less than 4000 bits absent
       ansible.builtin.lineinfile:
@@ -134,11 +135,15 @@
 
     - name: Generate OpenSSH keypair for root user
       ansible.builtin.include_tasks: root.yml
-      when: (ssh_root_keypair is defined) and (ssh_root_keypair | bool)
+      when:
+        - ssh_root_keypair is ansible.builtin.defined
+        - ssh_root_keypair | ansible.builtin.bool
 
     - name: Include OpenSSH key pair generation for CI
       ansible.builtin.include_tasks: ci.yml
-      when: (ssh_ci_ips is defined) and (ssh_ci_ips != [])
+      when:
+        - ssh_ci_ips is ansible.builtin.defined
+        - ssh_ci_ips != []
 
     - name: Run post-update checks
       ansible.builtin.include_tasks: checks.yml
@@ -166,6 +171,7 @@
     - ssh | bool
   tags:
     - ssh
+    - ssh_install
 
 - name: OpenSSH client configuration tasks
   block:

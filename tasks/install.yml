@@ -33,14 +33,14 @@
         default_release: "{{ ansible_facts.distribution_release }}-backports"
         install_recommends: true
       register: ssh_install_backports
-      notify: Restart ssh
       when: ssh_apt_backports in ssh_apt_cache_policy.stdout
+      notify: Restart ssh
 
     - name: OpenSSH and related packages present
       ansible.builtin.apt:
         pkg:
-          - libc-bin
           - kitty-terminfo
+          - libc-bin
           - openssh-client
           - openssh-server
           - openssh-sftp-server
@@ -91,4 +91,5 @@
 
   tags:
     - ssh
+    - ssh_install
 ...

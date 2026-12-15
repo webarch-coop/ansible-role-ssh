@@ -16,6 +16,13 @@
         ssh_first_check: false
       when: ssh_first_check is not defined
 
+    - name: Run apt-cache policy
+      ansible.builtin.command: apt-cache policy
+      check_mode: false
+      changed_when: false
+      register: ssh_apt_cache_policy
+      when: ssh_apt_cache_policy is not ansible.builtin.defined
+
     - name: Check the version of SSH installed
       ansible.builtin.command:
         cmd: ssh -V
@@ -36,7 +43,22 @@
           - ssh_version is regex('^[0-9]{1,2}[.][0-9]{1,2}$')
           - ssh_version is version('7.4', '>=', strict=true)
         quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
-      when: ssh_check_fail | bool
+      when: ssh_check_fail | ansible.builtin.bool
+
+    - name: Check the version of OpenSSH matches that provided by Debian backports
+      ansible.builtin.assert:
+        that:
+          - ssh_version is ansible.builtin.version(ssh_apt_backport_version, '==')
+        quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
+        fail_msg: >-
+          The version of OpenSSH installed, {{ ssh_version }} should match the version provided by
+          {{ ansible_facts.distribution_release }}, {{ ssh_apt_backport_version }}
+      vars:
+        ssh_apt_backport_version: "{{ ssh_apt_backport_versions | community.general.json_query(ansible_facts.distribution_release) }}"
+      when:
+        - ansible_facts.distribution_release in ssh_apt_backport_versions.keys()
+        - ssh_first_check is defined
+        - not ssh_first_check | bool
 
     - name: Print the version of SSH installed
       ansible.builtin.debug:
@@ -1049,4 +1071,5 @@
     - ssh
     - ssh_audit
     - ssh_check
+    - ssh_install
 ...

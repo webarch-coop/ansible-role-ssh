@@ -9,6 +9,9 @@
 # You should have received a copy of the GNU General Public License along with the Webarchitects OpenSSH Ansible role. If not, see <https://www.gnu.org/licenses/>.
 ---
 ssh_apt_backports: "{{ ansible_facts.distribution_release }}-backports"
+ssh_apt_backport_versions:
+  bookworm: 10.0
+  trixie: 10.6
 
 # JMESPath queries
 ssh_jpq:
