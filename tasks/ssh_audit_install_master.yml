@@ -11,9 +11,10 @@
 - name: Install master ssh-audit
   block:
 
-    - name: Pipx present
+    - name: Git and pipx present
       ansible.builtin.apt:
         pkg:
+          - git
           - pipx
           - python3-pip
           - python3-venv
