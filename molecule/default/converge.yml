@@ -28,6 +28,15 @@
       ansible.builtin.debug:
         var: ansible_facts.user_dir
 
+    - name: Include ssh role install tasks
+      ansible.builtin.include_role:
+        name: ssh
+      vars:  # noqa var-naming[no-role-prefix]
+        ssh: true
+        ssh_audit: false
+      tags:
+        - ssh_install
+
     - name: Include ssh role as root for Debian Bookworm, Forky and Trixie and Ubuntu Noble
       ansible.builtin.include_role:
         name: ssh
