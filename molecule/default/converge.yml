@@ -31,9 +31,11 @@
     - name: Include ssh role install tasks
       ansible.builtin.include_role:
         name: ssh
+        tasks_from: install.yml
       vars:  # noqa var-naming[no-role-prefix]
         ssh: true
         ssh_audit: false
+        ssh_verify: false
       tags:
         - ssh_install
 
