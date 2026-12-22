@@ -339,24 +339,24 @@ argument_specs:
         description: A list of allowed message authentication code algorithms for MACs.
         # https://man.openbsd.org/sshd_config#MACs
         choices:
-          - mlkem768nistp256-sha256
-          - ssh-mldsa44-ed25519@openssh.com
           - hmac-md5
           - hmac-md5-96
+          - hmac-md5-96-etm@openssh.com
+          - hmac-md5-etm@openssh.com
           - hmac-sha1
           - hmac-sha1-96
-          - hmac-sha2-256
-          - hmac-sha2-512
-          - umac-64@openssh.com
-          - umac-128@openssh.com
-          - hmac-md5-etm@openssh.com
-          - hmac-md5-96-etm@openssh.com
-          - hmac-sha1-etm@openssh.com
           - hmac-sha1-96-etm@openssh.com
+          - hmac-sha1-etm@openssh.com
+          - hmac-sha2-256
           - hmac-sha2-256-etm@openssh.com
+          - hmac-sha2-512
           - hmac-sha2-512-etm@openssh.com
-          - umac-64-etm@openssh.com
+          - mlkem768nistp256-sha256
+          - ssh-mldsa44-ed25519@openssh.com
           - umac-128-etm@openssh.com
+          - umac-128@openssh.com
+          - umac-64-etm@openssh.com
+          - umac-64@openssh.com
       ssh_password_authentication:
         type: bool
         required: true

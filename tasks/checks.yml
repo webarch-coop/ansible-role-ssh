@@ -16,13 +16,6 @@
         ssh_first_check: false
       when: ssh_first_check is not defined
 
-    - name: Run apt-cache policy
-      ansible.builtin.command: apt-cache policy
-      check_mode: false
-      changed_when: false
-      register: ssh_apt_cache_policy
-      when: ssh_apt_cache_policy is not ansible.builtin.defined
-
     - name: Check the version of SSH installed
       ansible.builtin.command:
         cmd: ssh -V
@@ -496,7 +489,7 @@
 
             - name: Set a fact for the list of available SSH host key algorithms
               ansible.builtin.set_fact:
-                ssh_host_key_algorithms_available: "{{ ssh_q_host_key_algorithms.stdout_lines | list }}"
+                ssh_host_key_algorithms_available: "{{ ssh_q_host_key_algorithms.stdout_lines }}"
 
             - name: Debug the list of proposed SSH host key algorithms
               ansible.builtin.debug:
@@ -948,7 +941,7 @@
 
         - name: Set a fact for the list of available SSH macs
           ansible.builtin.set_fact:
-            ssh_macs_available: "{{ ssh_q_mac.stdout_lines | list }}"
+            ssh_macs_available: "{{ ssh_q_mac.stdout_lines }}"
 
         - name: Debug the list of SSH macs
           ansible.builtin.debug:

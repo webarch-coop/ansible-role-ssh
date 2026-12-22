@@ -1,0 +1,261 @@
+# Copyright 2019-2026 Chris Croome
+#
+# This file is part of the Webarchitects OpenSSH Ansible role.
+#
+# The Webarchitects OpenSSH Ansible role is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+#
+# The Webarchitects OpenSSH Ansible role is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License along with the Webarchitects OpenSSH Ansible role. If not, see <https://www.gnu.org/licenses/>.
+---
+argument_specs:
+  main:
+    short_description: The main entry point for the OpenSSH role.
+    options:
+      ssh_argument_spec:
+        type: dict
+        required: false
+        description: Internal variable for the argument spec.
+      ssh_argument_spec_lookup:
+        type: str
+        required: false
+        description: Internal variable for the results of a lookup for the argument spec.
+      ssh_combined_argument_spec:
+        type: dict
+        required: false
+        desciption: Internal variable for the combined argument spec.
+      ssh_internal_argument_spec:
+        type: dict
+        required: false
+        description: Internal variable for the internal argument spec.
+      ssh_internal_argument_spec_lookup:
+        type: str
+        required: false
+        description: Internal variable for the results of a lookup for the internal argument spec.
+      ssh_apt_cache_policy:
+        type: dict
+        required: false
+        description: Internal variable for the results of the ansible.builtin.command module.
+      ssh_chroot_users_dir_check:
+        type: dict
+        required: false
+        description: Internal variable for the results of the ansible.builtin.stat module.
+      ssh_cnf:
+        type: dict
+        required: false
+        description: Internal variable for the results of /usr/sbin/sshd -T | jc --sshd_conf
+      ssh_host_key_algorithms_available:
+        type: list
+        elements: str
+        required: false
+        description: Internal variable for the stdout_lines from ssh -Q hostkeyalgorithms.
+      ssh_host_key_algorithms_omit:
+        type: list
+        elements: str
+        required: false
+        description: Internal variable for SSH host key algorithms to omit.
+      ssh_host_key_fingerprint:
+        type: list
+        elements: str
+        required: false
+        description: Internal variable for SSH key fingerprint results.
+      ssh_host_key_gen_fingerprint:
+        type: dict
+        required: false
+        description: Internal variable for the results of the ansible.builtin.command module.
+      ssh_host_key_path:
+        type: dict
+        required: false
+        description: Internal variable for the results of the ansible.builtin.stat module.
+      ssh_host_keys_required:
+        type: list
+        required: false
+        description: Internal variable for a list of host keys required.
+        elements: dict
+        options:
+          bits:
+            type: int
+            required: false
+            description: The number of bit that the SSH key should have.
+          name:
+            type: str
+            required: true
+            description: The SSH key type.
+            # https://man.openbsd.org/sshd_config#HostKey
+            choices:
+              - dsa
+              - ecdsa
+              - ecdsa-sk
+              - ed25519
+              - ed25519-sk
+              - mldsa44_ed25519
+              - rsa
+          path:
+            type: str
+            required: true
+            description: The path to the SSH private key.
+          state:
+            type: str
+            required: false
+            description: The state of the SSH key pair.
+            choices:
+              - absent
+              - present
+      ssh_install:
+        type: dict
+        required: false
+        description: Internal variable for the results of the ansible.builtin.apt module.
+      ssh_install_backports:
+        type: dict
+        required: false
+        description: Internal variable for the results of the ansible.builtin.apt module.
+      ssh_json_query_host_key_keep:
+        type: str
+        required: false
+        description: Internal variable for a JMESPatyhj query for the host keys to keep.
+      ssh_kex_algorithms_available:
+        type: list
+        elements: str
+        required: false
+        description: Internal variable for the stdout_lines from ssh -Q kexalgorithms.
+      ssh_kex_algorithms_omit:
+        type: list
+        elements: str
+        required: false
+        description: Internal variable for the kex algorithms to omit.
+      ssh_keygen_help:
+        type: dict
+        required: false
+        description: Internal variable for the results of the ansible.builtin.command module.
+      ssh_keygen_types:
+        type: list
+        elements: str
+        required: false
+        description: Internal variable for a list of host key types that can be generated using ssh-keygen.
+        choices:
+          - dsa
+          - ecdsa
+          - ecdsa-sk
+          - ed25519
+          - ed25519-sk
+          - mldsa44_ed25519
+          - rsa
+      ssh_listening_addresses:
+        type: list
+        elemnts: str
+        required: false
+        description: Internal variable for a list of listening addresses.
+      ssh_listening_ports:
+        type: list
+        elemnts: int
+        required: false
+        description: Internal variable for a list of listening ports.
+      ssh_macs_available:
+        type: list
+        elements: str
+        required: false
+        description: Internal variable for a list message authentication code algorithms available.
+          - hmac-md5
+          - hmac-md5-96
+          - hmac-md5-96-etm@openssh.com
+          - hmac-md5-etm@openssh.com
+          - hmac-sha1
+          - hmac-sha1-96
+          - hmac-sha1-96-etm@openssh.com
+          - hmac-sha1-etm@openssh.com
+          - hmac-sha2-256
+          - hmac-sha2-256-etm@openssh.com
+          - hmac-sha2-512
+          - hmac-sha2-512-etm@openssh.com
+          - mlkem768nistp256-sha256
+          - ssh-mldsa44-ed25519@openssh.com
+          - umac-128-etm@openssh.com
+          - umac-128@openssh.com
+          - umac-64-etm@openssh.com
+          - umac-64@openssh.com
+      ssh_macs_omit:
+        type: list
+        elements: str
+        required: false
+        description: Internal variable for a list message authentication code algorithms to omit.
+          - hmac-md5
+          - hmac-md5-96
+          - hmac-md5-96-etm@openssh.com
+          - hmac-md5-etm@openssh.com
+          - hmac-sha1
+          - hmac-sha1-96
+          - hmac-sha1-96-etm@openssh.com
+          - hmac-sha1-etm@openssh.com
+          - hmac-sha2-256
+          - hmac-sha2-256-etm@openssh.com
+          - hmac-sha2-512
+          - hmac-sha2-512-etm@openssh.com
+          - mlkem768nistp256-sha256
+          - ssh-mldsa44-ed25519@openssh.com
+          - umac-128-etm@openssh.com
+          - umac-128@openssh.com
+          - umac-64-etm@openssh.com
+          - umac-64@openssh.com
+      ssh_not_listening_ports:
+        type: list
+        elemnts: int
+        required: false
+        description: Internal variable for a list of not listening ports.
+      ssh_ps:
+        type: dict
+        required: false
+        description: Internal variable for the results of the ansible.builtin.command module.
+      ssh_q_cipher:
+        type: dict
+        required: false
+        description: Internal variable for the results of the ansible.builtin.command module.
+      ssh_q_host_key_algorithms:
+        type: dict
+        required: false
+        description: Internal variable for the results of the ansible.builtin.command module.
+      ssh_q_kex_algorithms:
+        type: dict
+        required: false
+        description: Internal variable for the results of the ansible.builtin.command module.
+      ssh_q_key_plain:
+        type: dict
+        required: false
+        description: Internal variable for the results of the ansible.builtin.command module.
+      ssh_q_mac:
+        type: dict
+        required: false
+        description: Internal variable for the results of the ansible.builtin.command module.
+      ssh_ssh_host_keys_unavailable:
+        type: list
+        elements: str
+        required: false
+        description: Internal variable for a list of SSH host keys that ssh-keygen can't generate.
+        choices:
+          - dsa
+          - ecdsa
+          - ecdsa-sk
+          - ed25519
+          - ed25519-sk
+          - mldsa44_ed25519
+          - rsa
+      ssh_sshd:
+        type: dict
+        required: false
+        description: Internal variable for the results of the ansible.builtin.stat module.
+      ssh_system_service:
+        type: dict
+        required: false
+        description: Internal variable for the results of the ansible.builtin.stat module.
+      ssh_system_service_symlink:
+        type: dict
+        required: false
+        description: Internal variable for the results of the ansible.builtin.stat module.
+      ssh_t:
+        type: dict
+        required: false
+        description: Internal variable for the results of the ansible.builtin.command module.
+      ssh_v:
+        type: dict
+        required: false
+        description: Internal variable for the results of the ansible.builtin.command module.
+...
