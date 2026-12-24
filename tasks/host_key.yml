@@ -90,46 +90,59 @@
 
         - name: "Backup the old public SSH key {{ ssh_host_key_path_pub }}"
           ansible.builtin.command:
-            cmd: "mv {{ ssh_host_key_path_pub }} {{ ssh_host_key.path | ansible.builtin.dirname }}/.{{ ssh_host_key.path | ansible.builtin.basename }}.pub.{{ ssh_date }}.bak"
-            creates: "{{ ssh_host_key.path | ansible.builtin.dirname }}/.{{ ssh_host_key.path | ansible.builtin.basename }}.pub.{{ ssh_date }}.bak"
+            cmd: "mv {{ ssh_host_key_path_pub }} {{ ssh_host_key_path_bak }}"
+            creates: "{{ ssh_host_key_path_bak }}"
             removes: "{{ ssh_host_key_path_pub }}"
           vars:
             ssh_host_key_path_pub: "{{ ssh_host_key.path }}.pub"
+            ssh_host_key_path_bak: >-
+              {{ ssh_host_key.path | ansible.builtin.dirname }}/.{{ ssh_host_key.path | ansible.builtin.basename }}.pub.{{ ssh_date }}.bak
 
         - name: "Backup the old private SSH key {{ ssh_host_key.path }}"
           ansible.builtin.command:
-            cmd: "mv {{ ssh_host_key.path }} {{ ssh_host_key.path | ansible.builtin.dirname }}/.{{ ssh_host_key.path | ansible.builtin.basename }}.{{ ssh_date }}.bak"
-            creates: "{{ ssh_host_key.path | ansible.builtin.dirname }}/.{{ ssh_host_key.path | ansible.builtin.basename }}.{{ ssh_date }}.bak"
+            cmd: "mv {{ ssh_host_key.path }} {{ ssh_host_key_path_bak }}"
+            creates: "{{ ssh_host_key_path_bak }}"
             removes: "{{ ssh_host_key.path }}"
+          vars:
+            ssh_host_key_path_bak: >-
+              {{ ssh_host_key.path | ansible.builtin.dirname }}/.{{ ssh_host_key.path | ansible.builtin.basename }}.{{ ssh_date }}.bak
 
-        - name: Generate new RSA SSH key pair
+        - name: Generate new RSA SSH key
           ansible.builtin.command:
-            cmd: ssh-keygen -t rsa -b {{ ssh_host_key.bits | ansible.builtin.default('4096') }} -f /etc/ssh/ssh_host_rsa_key -N "" -C "root@{{ inventory_hostname }}"
-            creates: /etc/ssh/ssh_host_rsa_key
+            cmd: >-
+              ssh-keygen -t rsa -b {{ ssh_host_key.bits | ansible.builtin.default('4096') }} -f {{ ssh_host_key.path }}
+              -N "" -C "root@{{ inventory_hostname }}
+            creates: "{{ ssh_host_key.path }}"
           when: ssh_host_key.name == "rsa"
 
-        - name: Generate new Ed25519 SSH key pair
+        - name: Generate new Ed25519 SSH key
           ansible.builtin.command:
-            cmd: ssh-keygen -t ed25519 -f /etc/ssh/ssh_host_ed25519_key -N "" -C "root@{{ inventory_hostname }}"
-            creates: /etc/ssh/ssh_host_ed25519_key
+            cmd: ssh-keygen -t ed25519 -f {{ ssh_host_key.path }} -N "" -C "root@{{ inventory_hostname }}"
+            creates: "{{ ssh_host_key.path }}"
           when: ssh_host_key.name == "ed25519"
 
         - name: Generate new ECDSA SSH key pair
           ansible.builtin.command:
-            cmd: ssh-keygen -t ecdsa -b {{ ssh_host_key.bits | ansible.builtin.default('512') }} -f /etc/ssh/ssh_host_ecdsa_key -N "" -C "root@{{ inventory_hostname }}"
-            creates: /etc/ssh/ssh_host_ecdsa_key
+            cmd: >-
+              ssh-keygen -t ecdsa -b {{ ssh_host_key.bits | ansible.builtin.default('512') }} -f {{ ssh_host_key.path }}
+              -N "" -C "root@{{ inventory_hostname }}
+            creates: "{{ ssh_host_key.path }}"
           when: ssh_host_key.name == "ecdsa"
 
         - name: Generate new mldsa44-ed25519 SSH key pair
           ansible.builtin.command:
-            cmd: ssh-keygen -t mldsa44-ed25519 -f /etc/ssh/ssh_host_mldsa44_ed25519_key -N "" -C "root@{{ inventory_hostname }}"
-            creates: /etc/ssh/ssh_host_mldsa44_ed25519_key
-          when: ssh_host_key.name == "mldsa44_ed25519"
+            cmd: ssh-keygen -t mldsa44-ed25519 -f {{ ssh_host_key.path }} -N "" -C "root@{{ inventory_hostname }}"
+            creates: "{{ ssh_host_key.path }}"
+          when: ssh_host_key.name == "mldsa44-ed25519"
 
       when: >-
         (not ssh_host_key_path.stat.exists) or
-        ((ssh_host_key.name == "rsa") and (ssh_host_key.bits is ansible.builtin.defined) and (ssh_host_key.bits != ssh_host_key_fingerprint[0] | ansible.builtin.int)) or
-        ((ssh_host_key.name == "ecdsa") and (ssh_host_key.bits is ansible.builtin.defined) and (ssh_host_key.bits != ssh_host_key_fingerprint[0] | ansible.builtin.int))
+        ((ssh_host_key.name == "rsa") and
+        (ssh_host_key.bits is ansible.builtin.defined) and
+        (ssh_host_key.bits != ssh_host_key_fingerprint[0] | ansible.builtin.int)) or
+        ((ssh_host_key.name == "ecdsa") and
+        (ssh_host_key.bits is ansible.builtin.defined) and
+        (ssh_host_key.bits != ssh_host_key_fingerprint[0] | ansible.builtin.int))
 
     - name: "Check if the SSH key is present at {{ ssh_host_key.path }}"
       ansible.builtin.stat:
