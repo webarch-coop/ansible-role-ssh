@@ -111,7 +111,7 @@
           ansible.builtin.command:
             cmd: >-
               ssh-keygen -t rsa -b {{ ssh_host_key.bits | ansible.builtin.default('4096') }} -f {{ ssh_host_key.path }}
-              -N "" -C "root@{{ inventory_hostname }}
+              -N "" -C "root@{{ inventory_hostname }}"
             creates: "{{ ssh_host_key.path }}"
           when: ssh_host_key.name == "rsa"
 
@@ -125,7 +125,7 @@
           ansible.builtin.command:
             cmd: >-
               ssh-keygen -t ecdsa -b {{ ssh_host_key.bits | ansible.builtin.default('512') }} -f {{ ssh_host_key.path }}
-              -N "" -C "root@{{ inventory_hostname }}
+              -N "" -C "root@{{ inventory_hostname }}"
             creates: "{{ ssh_host_key.path }}"
           when: ssh_host_key.name == "ecdsa"
 
