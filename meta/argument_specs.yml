@@ -269,19 +269,43 @@ argument_specs:
           - ecdh-sha2-nistp256
           - ecdh-sha2-nistp384
           - ecdh-sha2-nistp521
+          - ecdsa-sha2-nistp256
+          - ecdsa-sha2-nistp256-cert-v01@openssh.com
+          - ecdsa-sha2-nistp384
+          - ecdsa-sha2-nistp384-cert-v01@openssh.com
+          - ecdsa-sha2-nistp521
+          - ecdsa-sha2-nistp521-cert-v01@openssh.com
           - ext-info-s
           - gss-curve25519-sha256-
           - gss-group16-sha512-
+          - kex-strict-c
+          - kex-strict-c-v00@openssh.com
+          - kex-strict-s
           - kex-strict-s-v00@openssh.com
           - mlkem768nistp256-sha256
           - mlkem768x25519-sha256
-          - mlkem768x25519-sha256
+          - rsa-sha2-256
+          - rsa-sha2-256-cert-v01@openssh.com
+          - rsa-sha2-512
+          - rsa-sha2-512-cert-v01@openssh.com
+          - sk-ecdsa-sha2-nistp256-cert-v01@openssh.com
+          - sk-ecdsa-sha2-nistp256@openssh.com
+          - sk-ecdsa-sha2-nistp384-cert-v01@openssh.com
+          - sk-ecdsa-sha2-nistp384@openssh.com
+          - sk-ssh-ed25519-cert-v01@openssh.com
+          - sk-ssh-ed25519@openssh.com
           - sntrup4591761x25519-sha512@tinyssh.org
           - sntrup761x25519-sha512
-          - sntrup761x25519-sha512
           - sntrup761x25519-sha512@openssh.com
+          - ssh-ed25519
+          - ssh-ed25519-cert-v01@openssh.com
           - ssh-mldsa44-ed25519
+          - ssh-mldsa44-ed25519-cert
           - ssh-mldsa44-ed25519@openssh.com
+          - webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com
+          - webauthn-sk-ecdsa-sha2-nistp256@openssh.com
+          - webauthn-sk-ecdsa-sha2-nistp384-cert-v01@openssh.com
+          - webauthn-sk-ecdsa-sha2-nistp384@openssh.com
       ssh_listen_addresses:
         type: list
         elements: str
