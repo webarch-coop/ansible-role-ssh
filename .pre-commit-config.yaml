@@ -45,7 +45,7 @@ repos:
           # https://pypi.org/project/ansible/
           - ansible==15.0.0
           # https://github.com/kellyjonbrazil/jc/releases
-          - jc==1.26.3
+          - jc==1.27.0
           # https://github.com/jmespath/jmespath.py/tags
           - jmespath==1.1.0
 ...

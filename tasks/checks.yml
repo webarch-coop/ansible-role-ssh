@@ -583,7 +583,7 @@
           check_mode: false
           changed_when: false
           register: ssh_keygen_help
-          # This always fails as the command doesn't (yet) have a --help option
+          # This fails as the command doesn't have a --help option, but help is printed to stderr
           failed_when: ssh_keygen_help.rc != 1
 
         - name: Debug ssh_keygen_help.stderr_lines
@@ -606,7 +606,7 @@
         - name: Debug ssh_keygen_types
           ansible.builtin.debug:
             var: ssh_keygen_types
-            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
+            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
           tags:
             - debug
 
@@ -614,7 +614,7 @@
           ansible.builtin.debug:
             msg: >-
               {{ ssh_host_keys | community.general.json_query(ssh_jpq.host_key_types) }}
-            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
+            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}2{% else %}3{% endif %}"
 
         - name: Set a fact for the SSH host keys that ssh-keygen can't generate
           ansible.builtin.set_fact:
@@ -639,22 +639,27 @@
           vars:
             ssh_ssh_host_key_unavailable_start: "[?name!='"
             ssh_ssh_host_key_unavailable_end: "']"
+          when: ssh_ssh_host_keys_unavailable != []
 
         - name: Debug ssh_json_query_host_key_keep
           ansible.builtin.debug:
             var: ssh_json_query_host_key_keep
             verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+          when: ssh_json_query_host_key_keep is ansible.builtin.defined
           tags:
             - debug
 
-        - name: Set a fact for the host keys should be present
+        - name: Set a fact for the host keys should be present when there are unavailable SSH host key types
           ansible.builtin.set_fact:
-            ssh_host_keys_required: >-
-              {{ ssh_host_keys
-              | community.general.json_query(ssh_json_query_host_key_keep) }}
+            ssh_host_keys_required: "{{ ssh_host_keys | community.general.json_query(ssh_json_query_host_key_keep) }}"
           when:
-            - ssh_ssh_host_keys_unavailable is ansible.builtin.defined
-            - ssh_ssh_host_keys_unavailable != {}
+            - ssh_ssh_host_keys_unavailable != []
+            - ssh_json_query_host_key_keep is ansible.builtin.defined
+
+        - name: Set a fact for the host keys should be present when there are no unavailable SSH host key types
+          ansible.builtin.set_fact:
+            ssh_host_keys_required: "{{ ssh_host_keys }}"
+          when: ssh_ssh_host_keys_unavailable == []
 
         - name: Debug ssh_host_keys_required
           ansible.builtin.debug:
