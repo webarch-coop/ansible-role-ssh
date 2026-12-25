@@ -38,12 +38,12 @@ before_script:
   - which molecule
   - molecule --version
 stages:
+  - noble
   - lint
   - bookworm
   - trixie
   - forky
   - resolute
-  - noble
 lint:
   image: registry.git.coop/webarch/containers/images/trixie:20261202
   stage: lint

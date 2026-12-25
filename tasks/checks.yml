@@ -313,7 +313,7 @@
 
             - name: Set a fact for the list of available SSH ciphers
               ansible.builtin.set_fact:
-                ssh_ciphers_available: "{{ ssh_q_cipher.stdout_lines | list }}"
+                ssh_ciphers_available: "{{ ssh_q_cipher.stdout_lines }}"
 
             - name: Debug the list of proposed ciphers
               ansible.builtin.debug:
@@ -702,19 +702,19 @@
 
             - name: Set a fact for the list of available SSH kex algorithms
               ansible.builtin.set_fact:
-                ssh_kex_algorithms_available: "{{ ssh_q_kex_algorithms.stdout_lines | list }}"
+                ssh_kex_algorithms_available: "{{ ssh_q_kex_algorithms.stdout_lines }}"
 
             - name: Debug the list of proposed kex algorithms
               ansible.builtin.debug:
                 var: ssh_kex_algorithms
-                verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+                # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
               tags:
                 - debug
 
             - name: Debug the list of available kex algorithms
               ansible.builtin.debug:
                 var: ssh_kex_algorithms_available
-                verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+                # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
               tags:
                 - debug
 
@@ -728,6 +728,13 @@
             - name: Generate a list of SSH kex algorithms that need to be omitted
               ansible.builtin.set_fact:
                 ssh_kex_algorithms_omit: "{{ ssh_kex_algorithms | ansible.builtin.difference(ssh_kex_algorithms_available) }}"
+
+            - name: Debug the list of kex algorithms to be omitted
+              ansible.builtin.debug:
+                var: ssh_kex_algorithms_omit
+                # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+              tags:
+                - debug
 
             - name: Omit unsupported SSH kex algorithms
               block:
