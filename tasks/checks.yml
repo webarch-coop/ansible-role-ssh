@@ -240,7 +240,7 @@
         - name: Debug ssh_chroot_users_dir_check when defined
           ansible.builtin.debug:
             var: ssh_chroot_users_dir_check
-            verbosity: 3
+            # verbosity: 3
           when: ssh_chroot_users_dir_check is defined
           tags:
             - debug
@@ -279,121 +279,9 @@
           loop_control:
             loop_var: ssh_ip
 
-      when: ssh_ci_ips is defined
-
-    - name: Cipher checks
-      block:
-
-        - name: Get a list of available SSH ciphers
-          ansible.builtin.command:
-            cmd: ssh -Q cipher
-          check_mode: false
-          changed_when: false
-          register: ssh_q_cipher
-          failed_when: ssh_q_cipher.rc is not regex('^0|255$')
-
-        - name: Fail when the check for SSH ciphers failed
-          ansible.builtin.assert:
-            that:
-              - ssh_q_cipher.rc == 0
-              - ssh_q_cipher.stdout_lines | length > 0
-            quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
-            msg: "{{ ssh_q_cipher.stderr_lines }}"
-          when: ssh_check_fail | bool
-
-        - name: Print the available SSH ciphers
-          ansible.builtin.debug:
-            var: ssh_q_cipher.stdout_lines
-            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-          tags:
-            - debug
-
-        - name: Check the ciphers
-          block:
-
-            - name: Set a fact for the list of available SSH ciphers
-              ansible.builtin.set_fact:
-                ssh_ciphers_available: "{{ ssh_q_cipher.stdout_lines }}"
-
-            - name: Debug the list of proposed ciphers
-              ansible.builtin.debug:
-                var: ssh_ciphers
-                verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-              tags:
-                - debug
-
-            - name: Debug the list of available ciphers
-              ansible.builtin.debug:
-                var: ssh_ciphers_available
-                verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-              tags:
-                - debug
-
-            - name: Check that the specified and available SSH cipher lists are not empty
-              ansible.builtin.assert:
-                that:
-                  - ssh_ciphers != []
-                  - ssh_ciphers_available != []
-                quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
-
-            - name: Generate a list of SSH ciphers that need to be omitted
-              ansible.builtin.set_fact:
-                ssh_ciphers_omit: "{{ ssh_ciphers | ansible.builtin.difference(ssh_ciphers_available) }}"
-
-            - name: Debug the list of SSH ciphers to omit
-              ansible.builtin.debug:
-                var: ssh_ciphers_omit
-                verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-              tags:
-                - debug
-
-            - name: Omit unsupported SSH ciphers
-              block:
-
-                - name: List the SSH ciphers that need to be omitted as they are not supported
-                  ansible.builtin.debug:
-                    var: ssh_ciphers_omit
-
-                - name: Omit unsupported SSH ciphers
-                  ansible.builtin.set_fact:
-                    ssh_ciphers: "{{ ssh_ciphers | reject('search', ssh_cipher_omit) }}"
-                  loop: "{{ ssh_ciphers_omit }}"
-                  loop_control:
-                    loop_var: ssh_cipher_omit
-
-                - name: List SSH ciphers without the ones that can't be used
-                  ansible.builtin.debug:
-                    var: ssh_ciphers
-                    verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-
-                - name: Check that updated SSH cipher list is not empty
-                  ansible.builtin.assert:
-                    that:
-                      - ssh_ciphers != []
-                    quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
-
-              when:
-                - ssh_ciphers_omit is ansible.builtin.defined
-                - ssh_ciphers_omit != []
-
-            - name: Check that the ciphers wanted are available
-              ansible.builtin.assert:
-                that:
-                  - ssh_cipher in ssh_ciphers_available
-                quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
-              loop: "{{ ssh_ciphers }}"
-              loop_control:
-                loop_var: ssh_cipher
-              when: ssh_check_fail | bool
-
-          when:
-            - ssh_q_cipher.rc == 0
-            - ssh_q_cipher.stdout_lines | length > 0
-
-      when: >-
-        (ssh_cnf is not defined) or
-        ((ssh_cnf is defined) and
-        (ssh_cnf.ciphers | ansible.builtin.difference(ssh_ciphers) != []))
+      when:
+        - ssh_ci_ips is defined
+        - ssh_ci_ips != []
 
     - name: DenyUsers checks
       block:
@@ -432,148 +320,6 @@
         - ssh_gitlab is defined
         - ssh_gitlab | bool
 
-    - name: SSH host key type checks
-      block:
-
-        - name: Get a list of available SSH host key types
-          ansible.builtin.command:
-            cmd: ssh -Q key-plain
-          check_mode: false
-          changed_when: false
-          register: ssh_q_key_plain
-          failed_when: ssh_q_key_plain.rc is not regex('^0|255$')
-
-        - name: Fail when the check for SSH host key types failed
-          ansible.builtin.assert:
-            that:
-              - ssh_q_key_plain.rc == 0
-              - ssh_q_key_plain.stdout_lines | length > 0
-            quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
-            fail_msg: "{{ ssh_q_key_plain.stderr_lines }}"
-          when:
-            - ssh_check_fail | bool
-            - ssh_first_check is defined
-            - not ssh_first_check | bool
-
-        - name: Debug ssh_q_key_plain.stdout_lines
-          ansible.builtin.debug:
-            var: ssh_q_key_plain.stdout_lines
-          tags:
-            - debug
-
-    - name: SSH host key algorithm checks
-      block:
-
-        - name: Get a list of available SSH host key algorithms
-          ansible.builtin.command:
-            cmd: ssh -Q hostkeyalgorithms
-          check_mode: false
-          changed_when: false
-          register: ssh_q_host_key_algorithms
-          failed_when: ssh_q_host_key_algorithms.rc is not regex('^0|255$')
-
-        - name: Fail when the check for SSH host key algorithms failed
-          ansible.builtin.assert:
-            that:
-              - ssh_q_host_key_algorithms.rc == 0
-              - ssh_q_host_key_algorithms.stdout_lines | length > 0
-            quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
-            fail_msg: "{{ ssh_q_host_key_algorithms.stderr_lines }}"
-          when:
-            - ssh_check_fail | bool
-            - ssh_first_check is defined
-            - not ssh_first_check | bool
-
-        - name: Check the host key algorithms
-          block:
-
-            - name: Set a fact for the list of available SSH host key algorithms
-              ansible.builtin.set_fact:
-                ssh_host_key_algorithms_available: "{{ ssh_q_host_key_algorithms.stdout_lines }}"
-
-            - name: Debug the list of proposed SSH host key algorithms
-              ansible.builtin.debug:
-                var: ssh_host_key_algorithms
-                verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-              tags:
-                - debug
-
-            - name: Debug the list of available host key algorithms
-              ansible.builtin.debug:
-                var: ssh_host_key_algorithms_available
-                verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-              tags:
-                - debug
-
-            - name: Check that the specified and available SSH host key algorithm lists are not empty
-              ansible.builtin.assert:
-                that:
-                  - ssh_host_key_algorithms != []
-                  - ssh_host_key_algorithms_available != []
-                quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
-
-            - name: Generate a list of SSH host key algorithms that need to be omitted
-              ansible.builtin.set_fact:
-                ssh_host_key_algorithms_omit: "{{ ssh_host_key_algorithms | ansible.builtin.difference(ssh_host_key_algorithms_available) }}"
-
-            - name: Debug the list of SSH host key algorithms to be omitted
-              ansible.builtin.debug:
-                var: ssh_host_key_algorithms_omit
-                verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-              tags:
-                - debug
-
-            - name: Omit unsupported SSH host key algorithms
-              block:
-
-                - name: List the SSH host key algorithms that need to be omitted as they are not supported
-                  ansible.builtin.debug:
-                    var: ssh_host_key_algorithms_omit
-                  tags:
-                    - debug
-
-                - name: Omit unsupported SSH host key algorithms
-                  ansible.builtin.set_fact:
-                    ssh_host_key_algorithms: "{{ ssh_host_key_algorithms | reject('search', ssh_host_key_algorithm_omit) }}"
-                  loop: "{{ ssh_host_key_algorithms_omit }}"
-                  loop_control:
-                    loop_var: ssh_host_key_algorithm_omit
-
-                - name: List SSH host key algorithms without the ones that can't be used
-                  ansible.builtin.debug:
-                    var: ssh_host_key_algorithms
-                    verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-                  tags:
-                    - debug
-
-                - name: Check that updated SSH host key algorithms list is not empty
-                  ansible.builtin.assert:
-                    that:
-                      - ssh_host_key_algorithms != []
-                    quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
-
-              when:
-                - ssh_host_key_algorithms_omit is ansible.builtin.defined
-                - ssh_host_key_algorithms_omit != []
-
-            - name: Check that the host key algorithms wanted are available
-              ansible.builtin.assert:
-                that:
-                  - ssh_host_key_algorithm in ssh_host_key_algorithms_available
-                quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
-              loop: "{{ ssh_host_key_algorithms }}"
-              loop_control:
-                loop_var: ssh_host_key_algorithm
-
-          when:
-            - ssh_q_host_key_algorithms.rc == 0
-            - ssh_q_host_key_algorithms.stdout_lines | length > 0
-
-      # when: >-
-      #   (ssh_cnf is not defined) or
-      #   ((ssh_cnf is defined) and
-      #   (ssh_cnf.hostkeyalgorithms | ansible.builtin.difference(ssh_host_key_algorithms) != []))
-
     - name: Check ssh-keygen for types of keys it can generated
       block:
 
@@ -593,13 +339,12 @@
           tags:
             - debug
 
+        # https://forum.ansible.com/t/workerprocess-errantly-sent-data-directly-to-stderr-instead-of-using-display/47037/2
         - name: Set a fact for the ssh-keygen host key types that can be generated
           ansible.builtin.set_fact:
             ssh_keygen_types: >-
               {{ (ssh_keygen_help.stderr_lines
-              | ansible.builtin.select('ansible.builtin.regex', '^\s+[[]-t'))[0]
-              | ansible.builtin.regex_replace('^\s+[[]-t[ ]')
-              | ansible.builtin.regex_replace('[]]$')
+              | ansible.builtin.regex_search('\[-t ([^]]+)\]', '\1'))[0]
               | ansible.builtin.split('|')
               | ansible.builtin.map('ansible.builtin.trim') }}
 
@@ -664,7 +409,7 @@
         - name: Debug ssh_host_keys_required
           ansible.builtin.debug:
             var: ssh_host_keys_required
-            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
 
         - name: SSH host keys checks for required keys
           ansible.builtin.include_tasks: check_host_key.yml
@@ -677,8 +422,151 @@
         - ssh_host_keys is defined
         - ssh_host_keys != []
 
+    # TODO
+    # - name: SSH host key type checks
+    #   block:
+
+    #     - name: Get a list of available SSH host key types
+    #       ansible.builtin.command:
+    #         cmd: ssh -Q key-plain
+    #       check_mode: false
+    #       changed_when: false
+    #       register: ssh_q_key_plain
+
+    #     - name: Debug ssh_q_key_plain.stdout_lines
+    #       ansible.builtin.debug:
+    #         var: ssh_q_key_plain.stdout_lines
+    #         # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+    #       tags:
+    #         - debug
+
+    - name: SSH host key algorithm checks
+      block:
+
+        - name: Get a list of available SSH host key algorithms
+          ansible.builtin.command:
+            cmd: ssh -Q hostkeyalgorithms
+          check_mode: false
+          changed_when: false
+          register: ssh_q_host_key_algorithms
+
+        - name: Set a fact for the available SSH host key algorithms
+          ansible.builtin.set_fact:
+            ssh_host_key_algorithms_available: "{{ ssh_q_host_key_algorithms.stdout_lines }}"
+
+        - name: Print the available host key algorithms
+          ansible.builtin.debug:
+            var: ssh_host_key_algorithms_available
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+          tags:
+            - debug
+
+        - name: Print the proposed SSH host key algorithms
+          ansible.builtin.debug:
+            var: ssh_host_key_algorithms
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+          tags:
+            - debug
+
+        - name: Set a fact for required SSH host key algorithms
+          ansible.builtin.set_fact:
+            ssh_host_key_algorithms_required: >-
+              {{ ssh_host_key_algorithms | ansible.builtin.intersect(ssh_host_key_algorithms_available) }}
+
+        - name: Print the required SSH host key algorithms
+          ansible.builtin.debug:
+            var: ssh_host_key_algorithms_required
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+          tags:
+            - debug
+
+        - name: Check that required SSH host key algorithms list is not empty
+          ansible.builtin.assert:
+            that:
+              - ssh_host_key_algorithms_required != []
+            quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
+
+      when: ssh_host_key_algorithms | ansible.builtin.symmetric_difference(ssh_cnf.hostkeyalgorithms) != []
+
+    - name: SSH host key algorithms checks skipped as proposed and required SSH host key algorithms match
+      ansible.builtin.set_fact:
+        ssh_host_key_algorithms_required: "{{ ssh_host_key_algorithms }}"
+      when: ssh_host_key_algorithms | ansible.builtin.symmetric_difference(ssh_cnf.hostkeyalgorithms) == []
+      tags:
+        - debug
+
+    - name: Cipher checks
+      block:
+
+        - name: Debug ssh_cnf.ciphers
+          ansible.builtin.debug:
+            var: ssh_cnf.ciphers
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+          when:
+            - ssh_cnf.ciphers is ansible.builtin.defined
+            - ssh_cnf.ciphers != []
+
+        - name: Get a list of available SSH ciphers
+          ansible.builtin.command:
+            cmd: ssh -Q cipher
+          check_mode: false
+          changed_when: false
+          register: ssh_q_cipher
+
+        - name: Set a fact for the available SSH ciphers
+          ansible.builtin.set_fact:
+            ssh_ciphers_available: "{{ ssh_q_cipher.stdout_lines }}"
+
+        - name: Print the available SSH ciphers
+          ansible.builtin.debug:
+            var: ssh_ciphers_available
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+          tags:
+            - debug
+
+        - name: Print the proposed ciphers
+          ansible.builtin.debug:
+            var: ssh_ciphers
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+          tags:
+            - debug
+
+        - name: Set a fact for required SSH ciphers
+          ansible.builtin.set_fact:
+            ssh_ciphers_required: "{{ ssh_ciphers | ansible.builtin.intersect(ssh_ciphers_available) }}"
+
+        - name: Print the required ciphers
+          ansible.builtin.debug:
+            var: ssh_ciphers_required
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+          tags:
+            - debug
+
+        - name: Check that required SSH cipher list is not empty
+          ansible.builtin.assert:
+            that:
+              - ssh_ciphers_required != []
+            quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
+
+      when: ssh_ciphers | ansible.builtin.symmetric_difference(ssh_cnf.ciphers) != []
+
+    - name: Cipher checks skipped as proposed and required SSH ciphers match
+      ansible.builtin.set_fact:
+        ssh_ciphers_required: "{{ ssh_ciphers }}"
+      when: ssh_ciphers | ansible.builtin.symmetric_difference(ssh_cnf.ciphers) == []
+      tags:
+        - debug
+
     - name: SSH kex algorithm checks
       block:
+
+        - name: Debug ssh_cnf.kexalgorithms
+          ansible.builtin.debug:
+            var: ssh_cnf.kexalgorithms
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+          when:
+            - ssh_cnf.kexalgorithms is ansible.builtin.defined
+            - ssh_cnf.kexalgorithms != []
 
         - name: Get a list of available SSH kex algorithms
           ansible.builtin.command:
@@ -686,105 +574,108 @@
           check_mode: false
           changed_when: false
           register: ssh_q_kex_algorithms
-          failed_when: ssh_q_kex_algorithms.rc is not regex('^0|255$')
 
-        - name: Fail when the check for SSH kex algorithms failed
+        - name: Set a fact for the list of available SSH kex algorithms
+          ansible.builtin.set_fact:
+            ssh_kex_algorithms_available: "{{ ssh_q_kex_algorithms.stdout_lines }}"
+
+        - name: Print the list of available kex algorithms
+          ansible.builtin.debug:
+            var: ssh_kex_algorithms_available
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+          tags:
+            - debug
+
+        - name: Print the proposed kex algorithms
+          ansible.builtin.debug:
+            var: ssh_kex_algorithms
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+          tags:
+            - debug
+
+        - name: Set a fact for required kex algorithms
+          ansible.builtin.set_fact:
+            ssh_kex_algorithms_required: "{{ ssh_kex_algorithms | ansible.builtin.intersect(ssh_kex_algorithms_available) }}"
+
+        - name: Print the required kex algorithms
+          ansible.builtin.debug:
+            var: ssh_kex_algorithms_required
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+
+        - name: Check that updated SSH kex algorithms list is not empty
           ansible.builtin.assert:
             that:
-              - ssh_q_kex_algorithms.rc == 0
-              - ssh_q_kex_algorithms.stdout_lines | length > 0
+              - ssh_kex_algorithms_required != []
             quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
-            fail_msg: "{{ ssh_q_kex_algorithms.stderr_lines }}"
-          when: ssh_check_fail | bool
 
-        - name: Check the kex algorithms
-          block:
+      when: ssh_kex_algorithms | ansible.builtin.symmetric_difference(ssh_cnf.kexalgorithms) != []
 
-            - name: Set a fact for the list of available SSH kex algorithms
-              ansible.builtin.set_fact:
-                ssh_kex_algorithms_available: "{{ ssh_q_kex_algorithms.stdout_lines }}"
+    - name: Kex algorithms checks skipped as proposed and required SSH kex algorithms match
+      ansible.builtin.set_fact:
+        ssh_kex_algorithms_required: "{{ ssh_kex_algorithms }}"
+      when: ssh_kex_algorithms | ansible.builtin.symmetric_difference(ssh_cnf.kexalgorithms) == []
+      tags:
+        - debug
 
-            - name: Debug the list of proposed kex algorithms
-              ansible.builtin.debug:
-                var: ssh_kex_algorithms
-                # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-              tags:
-                - debug
+    - name: SSH macs checks
+      block:
 
-            - name: Debug the list of available kex algorithms
-              ansible.builtin.debug:
-                var: ssh_kex_algorithms_available
-                # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-              tags:
-                - debug
+        - name: Get a list of available SSH macs
+          ansible.builtin.command:
+            cmd: ssh -Q mac
+          check_mode: false
+          changed_when: false
+          register: ssh_q_mac
 
-            - name: Check that the specified and available SSH kex algorithm lists are not empty
-              ansible.builtin.assert:
-                that:
-                  - ssh_kex_algorithms != []
-                  - ssh_kex_algorithms_available != []
-                quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
+        - name: Set a fact for the list of available SSH macs
+          ansible.builtin.set_fact:
+            ssh_macs_available: "{{ ssh_q_mac.stdout_lines }}"
 
-            - name: Generate a list of SSH kex algorithms that need to be omitted
-              ansible.builtin.set_fact:
-                ssh_kex_algorithms_omit: "{{ ssh_kex_algorithms | ansible.builtin.difference(ssh_kex_algorithms_available) }}"
+        - name: Print the available SSH macs
+          ansible.builtin.debug:
+            var: ssh_macs_available
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+          tags:
+            - debug
 
-            - name: Debug the list of kex algorithms to be omitted
-              ansible.builtin.debug:
-                var: ssh_kex_algorithms_omit
-                # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-              tags:
-                - debug
+        - name: Print the proposed SSH macs
+          ansible.builtin.debug:
+            var: ssh_macs
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+          tags:
+            - debug
 
-            - name: Omit unsupported SSH kex algorithms
-              block:
+        - name: Set a fact for required SSH macs
+          ansible.builtin.set_fact:
+            ssh_macs_required: >-
+              {{ ssh_macs | ansible.builtin.intersect(ssh_macs_available) }}
 
-                - name: List the SSH kex algorithms that need to be omitted as they are not supported
-                  ansible.builtin.debug:
-                    var: ssh_kex_algorithms_omit
+        - name: Print the required SSH macs
+          ansible.builtin.debug:
+            var: ssh_macs_required
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+          tags:
+            - debug
 
-                - name: Omit unsupported SSH kex algorithms
-                  ansible.builtin.set_fact:
-                    ssh_kex_algorithms: "{{ ssh_kex_algorithms | reject('search', ssh_kex_algorithm_omit) }}"
-                  loop: "{{ ssh_kex_algorithms_omit }}"
-                  loop_control:
-                    loop_var: ssh_kex_algorithm_omit
+        - name: Check that required SSH macs list is not empty
+          ansible.builtin.assert:
+            that:
+              - ssh_macs_required != []
+            quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
 
-                - name: List SSH kex algorithms without the ones that can't be used
-                  ansible.builtin.debug:
-                    var: ssh_kex_algorithms
-                    verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+      when: ssh_macs | ansible.builtin.symmetric_difference(ssh_cnf.macs) != []
 
-                - name: Check that updated SSH kex algorithms list is not empty
-                  ansible.builtin.assert:
-                    that:
-                      - ssh_kex_algorithms != []
-                    quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
-
-              when: ssh_kex_algorithms_omit != []
-
-            - name: Check that the kex algorithms wanted are available
-              ansible.builtin.assert:
-                that:
-                  - ssh_kex_algorithm in ssh_kex_algorithms_available
-                quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
-              loop: "{{ ssh_kex_algorithms }}"
-              loop_control:
-                loop_var: ssh_kex_algorithm
-
-          when:
-            - ssh_q_kex_algorithms.rc == 0
-            - ssh_q_kex_algorithms.stdout_lines | length > 0
-
-      # when: >-
-      #   (ssh_cnf is not defined) or
-      #   ((ssh_cnf is defined) and
-      #   (ssh_cnf.kexalgorithms | ansible.builtin.difference(ssh_kex_algorithms) != []))
+    - name: SSH macs checks skipped as proposed and required SSH macs match
+      ansible.builtin.set_fact:
+        ssh_macs_required: "{{ ssh_macs }}"
+      when: ssh_macs | ansible.builtin.symmetric_difference(ssh_cnf.macs) == []
+      tags:
+        - debug
 
     - name: Debug the listening IP addresses and ports
       ansible.builtin.debug:
         var: ssh_listen_addr_port
-        verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+        # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
       tags:
         - debug
 
@@ -848,7 +739,7 @@
               - "ssh_ports:{% if ssh_ports is defined %} {{ ssh_ports | join(' ') }}{% endif %}"
               - "ssh_listening_ports:{% if ssh_listening_ports is defined %} {{ ssh_listening_ports | join(' ') }}{% endif %}"
               - "ssh_not_listening_ports:{% if ssh_not_listening_ports is defined %} {{ ssh_not_listening_ports | join(' ') }}{% endif %}"
-            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
           tags:
             - debug
 
@@ -928,100 +819,6 @@
       when:
         - ssh_local_hosts is defined
         - ssh_local_hosts | bool
-
-    # TODO Skip MAC tchecks when the existing ones match the proposed ones
-
-    - name: Get a list of available SSH macs
-      ansible.builtin.command:
-        cmd: ssh -Q mac
-      check_mode: false
-      changed_when: false
-      register: ssh_q_mac
-      failed_when: ssh_q_mac.rc is not regex('^0|255$')
-
-    - name: Fail when the check for SSH macs failed
-      ansible.builtin.assert:
-        that:
-          - ssh_q_mac.rc == 0
-          - ssh_q_mac.stdout_lines | length > 0
-        quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
-        fail_msg: "{{ ssh_q_mac.stderr_lines }}"
-      when: ssh_check_fail | bool
-
-    - name: Check the SSH macs
-      block:
-
-        - name: Set a fact for the list of available SSH macs
-          ansible.builtin.set_fact:
-            ssh_macs_available: "{{ ssh_q_mac.stdout_lines }}"
-
-        - name: Debug the list of SSH macs
-          ansible.builtin.debug:
-            var: ssh_macs
-            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-          tags:
-            - debug
-
-        - name: Debug the list of available SSH macs
-          ansible.builtin.debug:
-            var: ssh_macs_available
-            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-          tags:
-            - debug
-
-        - name: Check that the specified and available SSH mac lists are not empty
-          ansible.builtin.assert:
-            that:
-              - ssh_macs != []
-              - ssh_macs_available != []
-            quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
-
-        - name: Generate a list of SSH macs that need to be omitted
-          ansible.builtin.set_fact:
-            ssh_macs_omit: "{{ ssh_macs | ansible.builtin.difference(ssh_macs_available) }}"
-
-        - name: Omit unsupported SSH macs
-          block:
-
-            - name: List the SSH macs that need to be omitted as they are not supported
-              ansible.builtin.debug:
-                var: ssh_macs_omit
-              tags:
-                - debug
-
-            - name: Omit unsupported SSH macs
-              ansible.builtin.set_fact:
-                ssh_macs: "{{ ssh_macs | reject('search', ssh_mac_omit) }}"
-              loop: "{{ ssh_macs_omit }}"
-              loop_control:
-                loop_var: ssh_mac_omit
-
-            - name: List SSH macs without the ones that can't be used
-              ansible.builtin.debug:
-                var: ssh_macs
-                verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-              tags:
-                - debug
-
-            - name: Check that updated SSH mac list is not empty
-              ansible.builtin.assert:
-                that:
-                  - ssh_macs != []
-                quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
-
-          when: ssh_macs_omit != []
-
-      when: ssh_q_mac.rc == 0
-
-    - name: Check that the macs wanted are available
-      ansible.builtin.assert:
-        that:
-          - ssh_mac in ssh_macs_available
-        quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
-      loop: "{{ ssh_macs }}"
-      loop_control:
-        loop_var: ssh_mac
-      when: ssh_check_fail | bool
 
     - name: SSH Port checks
       block:

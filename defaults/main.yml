@@ -247,14 +247,8 @@ ssh_verify: true
 ssh_audit: true
 
 # Set ssh_audit_version to latest or master
-# The master install uses pipx and this fails on bookworm due to the pipx version
-# ssh_audit_version: master
-ssh_audit_version: >-
-  {%- if (ansible_facts.distribution_release is ansible.builtin.defined) and (ansible_facts.distribution_release == "trixie") -%}
-  master
-  {%- else -%}
-  latest
-  {%- endif -%}
+# NOTE The master install uses pipx and this fails on bookworm due to the pipx version
+ssh_audit_version: latest
 
 # Set ssh_audit_fail to false to skip failing when config pass the ssh-audit policy
 ssh_audit_fail: true
