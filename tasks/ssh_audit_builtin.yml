@@ -25,8 +25,8 @@
     - name: Debug available server policies
       ansible.builtin.debug:
         var: ssh_audit_policies
-        verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-      when: ssh_audit_policies is defined
+        verbosity: "{% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}0{% else %}1{% endif %}"
+      when: ssh_audit_policies is ansible.builtin.defined
       tags:
         - debug
 
@@ -36,7 +36,7 @@
         - name: Debug SSH audit policy regex
           ansible.builtin.debug:
             var: ssh_audit_ubuntu_policy_regex
-            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+            verbosity: "{% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}0{% else %}1{% endif %}"
           vars:
             ssh_audit_ubuntu_policy_regex: "^Hardened Ubuntu Server {{ ansible_facts.distribution_version }} LTS"
 
@@ -51,7 +51,7 @@
 
       when:
         - ansible_facts.distribution == "Ubuntu"
-        - ssh_audit_policies is defined
+        - ssh_audit_policies is ansible.builtin.defined
         - ssh_audit_policies != []
 
     - name: OpenSSH version policy audit
@@ -60,7 +60,7 @@
         - name: Debug SSH audit policy regex
           ansible.builtin.debug:
             var: ssh_audit_openssh_policy_regex
-            verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+            verbosity: "{% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}0{% else %}1{% endif %}"
           vars:
             ssh_audit_openssh_policy_regex: "^Hardened OpenSSH Server v{{ ssh_version }}"
 
@@ -75,7 +75,7 @@
 
       when:
         - ansible_facts.distribution != "Ubuntu"
-        - ssh_audit_policies is defined
+        - ssh_audit_policies is ansible.builtin.defined
         - ssh_audit_policies != []
 
     - name: SSH profile audit JSON output
@@ -128,41 +128,44 @@
           ansible.builtin.fail:
 
       when:
-        - ssh_audit_policy is defined
+        - ssh_audit_policy is ansible.builtin.defined
         - ssh_audit_policy | ansible.builtin.type_debug != "NoneType"
-        - ssh_audit_policy | length > 0
+        - ssh_audit_policy | ansible.builtin.length > 0
 
     - name: Set a fact for the results of the SSH policy audit
       ansible.builtin.set_fact:
         ssh_audit_policy_result: "{{ ssh_audit_policy_json.stdout_lines[0] | ansible.builtin.from_json }}"
       when:
-        - ssh_audit_policy_json is defined
-        - ssh_audit_policy_json.stdout_lines is defined
+        - ssh_audit_policy_json is ansible.builtin.defined
+        - ssh_audit_policy_json.stdout_lines is ansible.builtin.defined
 
     - name: Debug the SSH policy audit errors
       ansible.builtin.debug:
         var: ssh_audit_policy_result.errors
-        verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
-      when: ssh_audit_policy_result.errors is defined
+        verbosity: "{% if ansible_check_mode | ansible.builtin.bool or ansible_diff_mode | ansible.builtin.bool %}0{% else %}1{% endif %}"
+      when: ssh_audit_policy_result.errors is ansible.builtin.defined
       tags:
         - debug
 
     - name: Ensure that the SSH policy audit passed
       ansible.builtin.assert:
         that:
-          - ssh_audit_policy_result.passed | bool
+          - ssh_audit_policy_result.passed | ansible.builtin.bool
         quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
         fail_msg:
           - "The ssh-audit policy check failed, you can check manually using the following command"
           - "ssh-audit --timeout={{ ssh_audit_timeout }} -nP '{{ ssh_audit_policy }}' {{ ssh_localhost }}"
+      vars:
+        ssh_audit_mismatched_fields: "{{ ssh_audit_policy_result.errors | community.general.json_query('[].mismatched_field') }}"
       when:
-        - ssh_first_check is defined
-        - not ssh_first_check | bool
-        - ssh_audit_policy_result is defined
+        - ssh_first_check is ansible.builtin.defined
+        - not ssh_first_check | ansible.builtin.bool
+        - ssh_audit_policy_result is ansible.builtin.defined
+        - ssh_audit_mismatched_fields | ansible.builtin.difference(ssh_audit_policy_allow_mismatched_fields) != []
 
   when:
-    - ssh_audit is defined
-    - ssh_audit | bool
+    - ssh_audit is ansible.builtin.defined
+    - ssh_audit | ansible.builtin.bool
   tags:
     - ssh
     - ssh_audit

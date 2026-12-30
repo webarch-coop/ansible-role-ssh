@@ -149,6 +149,11 @@ argument_specs:
         type: str
         required: true
         description: Command line options to be use with ssh-audit.
+      ssh_audit_policy_allow_mismatched_fields:
+        type: list
+        elements: str
+        required: true
+        description: List of allowed ssh-audit policy results mismatched fields.
       ssh_audit_timeout:
         type: int
         required: true

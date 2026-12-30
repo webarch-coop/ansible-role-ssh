@@ -318,4 +318,7 @@ ssh_audit_local_policies:
 
 # If a ssh_audit_local_policy_file is defined that it will be used for auditing the server
 ssh_audit_local_policy_file: "/usr/local/share/ssh-audit/policies/{{ ansible_facts.distribution_release }}.txt"
+
+ssh_audit_policy_allow_mismatched_fields:
+  - Group exchange (diffie-hellman-group-exchange-sha256) modulus sizes
 ...
