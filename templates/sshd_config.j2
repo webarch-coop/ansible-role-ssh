@@ -65,7 +65,7 @@ MACs {{ ssh_macs_required | ansible.builtin.join(',') }}
 {% endif %}
 
 {% if ssh_kex_algorithms_required is defined and ssh_kex_algorithms_required != [] %}
-KexAlgorithms {{ ssh_kex_algorithms | ansible.builtin.join(',') }}
+KexAlgorithms {{ ssh_kex_algorithms_required | ansible.builtin.join(',') }}
 {% endif %}
 
 # Logging
