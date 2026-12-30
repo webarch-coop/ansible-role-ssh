@@ -66,8 +66,8 @@ argument_specs:
         elements: str
         required: false
         description: Internal variable for the stdout_lines from ssh -Q hostkeyalgorithms.
-        # https://man.openbsd.org/sshd_config#HostKeyAlgorithms
         choices:
+          # https://man.openbsd.org/sshd_config#HostKeyAlgorithms
           - ssh-mldsa44-ed25519-cert
           - ssh-mldsa87-p384-cert
           - ecdsa-sha2-nistp384-cert-v01@openssh.com
@@ -94,6 +94,11 @@ argument_specs:
           - webauthn-sk-ecdsa-sha2-nistp256@openssh.com
           - rsa-sha2-512
           - rsa-sha2-256
+          # Ubuntu Noble
+          - ssh-dss
+          - ssh-dss-cert-v01@openssh.com
+          - ssh-rsa
+          - ssh-rsa-cert-v01@openssh.com
       ssh_host_key_algorithms_required:
         type: list
         elements: str
@@ -191,8 +196,8 @@ argument_specs:
         elements: str
         required: false
         description: Internal variable for the stdout_lines from ssh -Q kexalgorithms.
-        # https://man.openbsd.org/sshd_config#KexAlgorithms
         choices:
+          # https://man.openbsd.org/sshd_config#KexAlgorithms
           - curve25519-sha256
           - curve25519-sha256@libssh.org
           - diffie-hellman-group-exchange-sha1
@@ -242,13 +247,13 @@ argument_specs:
           - webauthn-sk-ecdsa-sha2-nistp256@openssh.com
           - webauthn-sk-ecdsa-sha2-nistp384-cert-v01@openssh.com
           - webauthn-sk-ecdsa-sha2-nistp384@openssh.com
-      ssh_kex_algorithm_required:
+      ssh_kex_algorithms_required:
         type: list
         elements: str
         required: false
         description: A list of required KexAlgorithms.
-        # https://man.openbsd.org/sshd_config#KexAlgorithms
         choices:
+          # https://man.openbsd.org/sshd_config#KexAlgorithms
           - curve25519-sha256
           - curve25519-sha256@libssh.org
           - diffie-hellman-group-exchange-sha1
