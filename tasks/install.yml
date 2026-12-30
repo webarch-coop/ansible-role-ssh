@@ -18,7 +18,8 @@
       when: not ansible_check_mode | bool
 
     - name: Run apt-cache policy
-      ansible.builtin.command: apt-cache policy
+      ansible.builtin.command:
+        cmd: apt-cache policy
       check_mode: false
       changed_when: false
       register: ssh_apt_cache_policy

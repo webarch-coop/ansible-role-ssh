@@ -90,7 +90,8 @@
             quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
 
         - name: Check host SSH key fingerprint
-          ansible.builtin.command: "ssh-keygen -l -f {{ ssh_host_key.path }}"
+          ansible.builtin.command:
+            cmd: "ssh-keygen -l -f {{ ssh_host_key.path }}"
           check_mode: false
           changed_when: false
           register: ssh_host_key_gen_fingerprint

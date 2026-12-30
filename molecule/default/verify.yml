@@ -17,7 +17,8 @@
   tasks:
 
     - name: Run which ssh
-      ansible.builtin.command: which ssh
+      ansible.builtin.command:
+        cmd: which ssh
       check_mode: false
       changed_when: false
       register: molecule_which_ssh
@@ -28,7 +29,8 @@
         verbosity: 1
 
     - name: Check ssh -V
-      ansible.builtin.command: ssh -V
+      ansible.builtin.command:
+        cmd: ssh -V
       check_mode: false
       changed_when: false
       register: molecule_ssh_v
@@ -110,7 +112,8 @@
           block:
 
             - name: SSH local policy audit with JSON output
-              ansible.builtin.command: "ssh-audit -njP {{ ssh_audit_local_policy_file | quote }} {{ ansible_facts.default_ipv4.address }}"
+              ansible.builtin.command:
+                cmd: "ssh-audit -njP {{ ssh_audit_local_policy_file | quote }} {{ ansible_facts.default_ipv4.address }}"
               check_mode: false
               changed_when: false
               register: molecule_ssh_audit_local_policy_json
@@ -150,7 +153,8 @@
           block:
 
             - name: Get a list of the ssh-audit server policies
-              ansible.builtin.command: ssh-audit -nL
+              ansible.builtin.command:
+                cmd: ssh-audit -nL
               check_mode: false
               changed_when: false
               register: molecule_ssh_audit_policy_list
@@ -209,7 +213,8 @@
               when: ansible_facts.distribution != "Ubuntu"
 
             - name: SSH version audit
-              ansible.builtin.command: "ssh-audit -njP {{ molecule_ssh_audit_policy | quote }} {{ ansible_facts.default_ipv4.address }}"
+              ansible.builtin.command:
+                cmd: "ssh-audit -njP {{ molecule_ssh_audit_policy | quote }} {{ ansible_facts.default_ipv4.address }}"
               check_mode: false
               changed_when: false
               register: molecule_ssh_audit_policy_json

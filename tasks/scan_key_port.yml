@@ -29,12 +29,13 @@
 
     # https://man.openbsd.org/sshd.8#SSH_KNOWN_HOSTS_FILE_FORMAT
     - name: SSH key scan
-      ansible.builtin.command: >-
-        {% if ssh_port != 22 %}
-        ssh-keyscan -p {{ ssh_port }} {{ ssh_ip }}
-        {% else %}
-        ssh-keyscan {{ ssh_ip }}
-        {% endif %}
+      ansible.builtin.command:
+        cmd: >-
+          {% if ssh_port != 22 %}
+          ssh-keyscan -p {{ ssh_port }} {{ ssh_ip }}
+          {% else %}
+          ssh-keyscan {{ ssh_ip }}
+          {% endif %}
       check_mode: false
       changed_when: false
       register: ssh_keyscan_command
