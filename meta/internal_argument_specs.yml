@@ -66,11 +66,67 @@ argument_specs:
         elements: str
         required: false
         description: Internal variable for the stdout_lines from ssh -Q hostkeyalgorithms.
-      ssh_host_key_algorithms_omit:
+        # https://man.openbsd.org/sshd_config#HostKeyAlgorithms
+        choices:
+          - ssh-mldsa44-ed25519-cert
+          - ssh-mldsa87-p384-cert
+          - ecdsa-sha2-nistp384-cert-v01@openssh.com
+          - ecdsa-sha2-nistp521-cert-v01@openssh.com
+          - ssh-ed25519-cert-v01@openssh.com
+          - ecdsa-sha2-nistp256-cert-v01@openssh.com
+          - sk-ecdsa-sha2-nistp384-cert-v01@openssh.com
+          - webauthn-sk-ecdsa-sha2-nistp384-cert-v01@openssh.com
+          - sk-ssh-ed25519-cert-v01@openssh.com
+          - sk-ecdsa-sha2-nistp256-cert-v01@openssh.com
+          - webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com
+          - rsa-sha2-512-cert-v01@openssh.com
+          - rsa-sha2-256-cert-v01@openssh.com
+          - ssh-mldsa44-ed25519
+          - ssh-mldsa87-p384
+          - ecdsa-sha2-nistp384
+          - ecdsa-sha2-nistp521
+          - ssh-ed25519
+          - ecdsa-sha2-nistp256
+          - sk-ecdsa-sha2-nistp384@openssh.com
+          - webauthn-sk-ecdsa-sha2-nistp384@openssh.com
+          - sk-ssh-ed25519@openssh.com
+          - sk-ecdsa-sha2-nistp256@openssh.com
+          - webauthn-sk-ecdsa-sha2-nistp256@openssh.com
+          - rsa-sha2-512
+          - rsa-sha2-256
+      ssh_host_key_algorithms_required:
         type: list
         elements: str
         required: false
-        description: Internal variable for SSH host key algorithms to omit.
+        description: Internal variable for SSH host key algorithms required.
+        # https://man.openbsd.org/sshd_config#HostKeyAlgorithms
+        choices:
+          - ssh-mldsa44-ed25519-cert
+          - ssh-mldsa87-p384-cert
+          - ecdsa-sha2-nistp384-cert-v01@openssh.com
+          - ecdsa-sha2-nistp521-cert-v01@openssh.com
+          - ssh-ed25519-cert-v01@openssh.com
+          - ecdsa-sha2-nistp256-cert-v01@openssh.com
+          - sk-ecdsa-sha2-nistp384-cert-v01@openssh.com
+          - webauthn-sk-ecdsa-sha2-nistp384-cert-v01@openssh.com
+          - sk-ssh-ed25519-cert-v01@openssh.com
+          - sk-ecdsa-sha2-nistp256-cert-v01@openssh.com
+          - webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com
+          - rsa-sha2-512-cert-v01@openssh.com
+          - rsa-sha2-256-cert-v01@openssh.com
+          - ssh-mldsa44-ed25519
+          - ssh-mldsa87-p384
+          - ecdsa-sha2-nistp384
+          - ecdsa-sha2-nistp521
+          - ssh-ed25519
+          - ecdsa-sha2-nistp256
+          - sk-ecdsa-sha2-nistp384@openssh.com
+          - webauthn-sk-ecdsa-sha2-nistp384@openssh.com
+          - sk-ssh-ed25519@openssh.com
+          - sk-ecdsa-sha2-nistp256@openssh.com
+          - webauthn-sk-ecdsa-sha2-nistp256@openssh.com
+          - rsa-sha2-512
+          - rsa-sha2-256
       ssh_host_key_fingerprint:
         type: list
         elements: str
@@ -135,11 +191,57 @@ argument_specs:
         elements: str
         required: false
         description: Internal variable for the stdout_lines from ssh -Q kexalgorithms.
-      ssh_kex_algorithms_omit:
-        type: list
-        elements: str
-        required: false
-        description: Internal variable for the kex algorithms to omit.
+        # https://man.openbsd.org/sshd_config#KexAlgorithms
+        choices:
+          - curve25519-sha256
+          - curve25519-sha256@libssh.org
+          - diffie-hellman-group-exchange-sha1
+          - diffie-hellman-group-exchange-sha256
+          - diffie-hellman-group1-sha1
+          - diffie-hellman-group14-sha1
+          - diffie-hellman-group14-sha256
+          - diffie-hellman-group16-sha512
+          - diffie-hellman-group18-sha512
+          - ecdh-sha2-nistp256
+          - ecdh-sha2-nistp384
+          - ecdh-sha2-nistp521
+          - ecdsa-sha2-nistp256
+          - ecdsa-sha2-nistp256-cert-v01@openssh.com
+          - ecdsa-sha2-nistp384
+          - ecdsa-sha2-nistp384-cert-v01@openssh.com
+          - ecdsa-sha2-nistp521
+          - ecdsa-sha2-nistp521-cert-v01@openssh.com
+          - ext-info-s
+          - gss-curve25519-sha256-
+          - gss-group16-sha512-
+          - kex-strict-c
+          - kex-strict-c-v00@openssh.com
+          - kex-strict-s
+          - kex-strict-s-v00@openssh.com
+          - mlkem768nistp256-sha256
+          - mlkem768x25519-sha256
+          - rsa-sha2-256
+          - rsa-sha2-256-cert-v01@openssh.com
+          - rsa-sha2-512
+          - rsa-sha2-512-cert-v01@openssh.com
+          - sk-ecdsa-sha2-nistp256-cert-v01@openssh.com
+          - sk-ecdsa-sha2-nistp256@openssh.com
+          - sk-ecdsa-sha2-nistp384-cert-v01@openssh.com
+          - sk-ecdsa-sha2-nistp384@openssh.com
+          - sk-ssh-ed25519-cert-v01@openssh.com
+          - sk-ssh-ed25519@openssh.com
+          - sntrup4591761x25519-sha512@tinyssh.org
+          - sntrup761x25519-sha512
+          - sntrup761x25519-sha512@openssh.com
+          - ssh-ed25519
+          - ssh-ed25519-cert-v01@openssh.com
+          - ssh-mldsa44-ed25519
+          - ssh-mldsa44-ed25519-cert
+          - ssh-mldsa44-ed25519@openssh.com
+          - webauthn-sk-ecdsa-sha2-nistp256-cert-v01@openssh.com
+          - webauthn-sk-ecdsa-sha2-nistp256@openssh.com
+          - webauthn-sk-ecdsa-sha2-nistp384-cert-v01@openssh.com
+          - webauthn-sk-ecdsa-sha2-nistp384@openssh.com
       ssh_kex_algorithm_required:
         type: list
         elements: str
@@ -246,11 +348,11 @@ argument_specs:
           - umac-128@openssh.com
           - umac-64-etm@openssh.com
           - umac-64@openssh.com
-      ssh_macs_omit:
+      ssh_macs_required:
         type: list
         elements: str
         required: false
-        description: Internal variable for a list message authentication code algorithms to omit.
+        description: Internal variable for a list message authentication code algorithms required.
           - hmac-md5
           - hmac-md5-96
           - hmac-md5-96-etm@openssh.com
