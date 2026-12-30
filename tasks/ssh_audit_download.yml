@@ -13,7 +13,7 @@
 
     - name: GPG signature for archive of ssh-audit source present
       ansible.builtin.get_url:
-        url: "https://github.com/jtesta/ssh-audit/releases/download/v{{ ssh_audit_version_latest }}/v{{ ssh_audit_version_latest }}.tar.gz.sig"
+        url: "https://github.com/jtesta/ssh-audit/releases/download/v{{ ssh_audit_version_latest }}/ssh-audit-{{ ssh_audit_version_latest }}.tar.gz.sig"
         dest: "/usr/local/src/ssh-audit-{{ ssh_audit_version_latest }}.tar.gz.sig"
         mode: "0644"
         owner: root
@@ -22,7 +22,7 @@
 
     - name: Archive of ssh-audit source present
       ansible.builtin.get_url:
-        url: "https://github.com/jtesta/ssh-audit/releases/download/v{{ ssh_audit_version_latest }}/v{{ ssh_audit_version_latest }}.tar.gz"
+        url: "https://github.com/jtesta/ssh-audit/releases/download/v{{ ssh_audit_version_latest }}/ssh-audit-{{ ssh_audit_version_latest }}.tar.gz"
         dest: "/usr/local/src/ssh-audit-{{ ssh_audit_version_latest }}.tar.gz"
         mode: "0644"
         owner: root
