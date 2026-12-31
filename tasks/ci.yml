@@ -44,7 +44,7 @@
         user: root
         state: present
         path: /root/.ssh/authorized_keys.d/authorized_keys_ci
-        key: "{{ ssh_ci_pubkey_b64encoded['content'] | b64decode | trim }}"
+        key: "{{ ssh_ci_pubkey_b64encoded['content'] | ansible.builtin.b64decode | ansible.builtin.trim }}"
         key_options: 'from="{% for ip in ssh_ci_ips %}{{ ip }}{% if not loop.last %} {% endif %}"{% endfor %}"'
 
     - name: Assemble SSH public keys
@@ -58,9 +58,10 @@
         validate: ssh-keygen -lf %s
 
     - name: "Generate a known_hosts file for {{ inventory_hostname }}"
-      ansible.builtin.shell: |
-        set -e -o pipefail
-        ssh-keyscan -t ecdsa -H {{ inventory_hostname }} > /root/.ssh/ci/known_hosts
+      ansible.builtin.shell:
+        cmd: |-
+          set -e -o pipefail
+          ssh-keyscan -t ecdsa -H {{ inventory_hostname }} > /root/.ssh/ci/known_hosts
       args:
         executable: "{{ ansible_local.bash.path }}"
         creates: /root/.ssh/ci/known_hosts

@@ -24,6 +24,10 @@ argument_specs:
         type: dict
         required: false
         desciption: Internal variable for the combined argument spec.
+      ssh_config_test_failure_b64encoded:
+        type: dict
+        required: false
+        description: Internal variable for the results of the ansible.builtin.slurp module.
       ssh_internal_argument_spec:
         type: dict
         required: false

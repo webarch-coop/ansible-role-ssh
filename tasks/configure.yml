@@ -138,11 +138,20 @@
             var: ssh_config_test.stderr_lines
           when: ssh_config_test.stderr is ansible.builtin.defined
 
+        - name: Slurp the proposed configuration
+          ansible.builtin.slurp:
+            src: /etc/ssh/.sshd_config.ansible.test
+          register: ssh_config_test_failure_b64encoded
+
+        - name: Debug the proposed configuration
+          ansible.builtin.debug:
+            msg: "{{ ssh_config_test_failure_b64encoded | ansible.builtin.b64decode }}"
+
         - name: Fail because the generated test sshd_config does not validate
           ansible.builtin.fail:
             msg:
-              - "The proposed new SSH configuration did not validate, see the errors above."
-              - "The failed configuration has been written to /etc/ssh/.sshd_config.new"
+              - "The proposed new SSH configuration did not validate, see the config and errors above."
+              - "The failed configuration has also been written to /etc/ssh/.sshd_config.new"
               - "The failed configuration can be tested using"
               - "/usr/sbin/sshd -t -dd -f /etc/ssh/.sshd_config.ansible.test"
 
