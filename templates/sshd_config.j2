@@ -214,11 +214,10 @@ StreamLocalBindUnlink no
 #Banner none
 
 # Allow client to pass locale environment variables
-AcceptEnv LANG LC_*
+# AcceptEnv LANG LC_* COLORTERM NO_COLOR
 
 # override default of no subsystems
 # Subsystem       sftp    /usr/lib/openssh/sftp-server
-Subsystem       sftp    internal-sftp
 
 # Example of overriding settings on a per-user basis
 #Match User anoncvs
@@ -249,7 +248,7 @@ Match User git    # Apply the AuthorizedKeysCommands to the git user only
     AuthorizedKeysCommand /opt/gitlab/embedded/service/gitlab-shell/bin/gitlab-shell-authorized-keys-check git %u %k
     AuthorizedKeysCommandUser git
 Match all    # End match, settings apply to all users again
-{%     endif %}`
+{%     endif %}
 
 {%     if ('sftponly' in ssh_allow_groups) %}
 Match group sftponly

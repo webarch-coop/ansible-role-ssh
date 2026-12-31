@@ -98,14 +98,18 @@
             ssh_version: >-
               {{ ssh_audit_results.banner.software
               | ansible.builtin.regex_replace('^OpenSSH_')
-              | ansible.builtin.regex_replace('p[1-9]$') }}"
+              | ansible.builtin.regex_replace('p[1-9]$') }}
 
-        - name: Ensure that ssh_version is defined and is a one or two digit number, a dot and a second one or two digit number
+        - name: "Ensure that ssh_version is defined and is a version string >= 7.4"
           ansible.builtin.assert:
             that:
-              - ssh_version is defined
-              - ssh_version is regex('^[0-9]{1,2}[.][0-9]{1,2}$')
+              - ssh_version is ansible.builtin.defined
+              - ssh_version is ansible.builtin.version('7.4', '>=')
+              - ssh_version is ansible.builtin.regex('^[0-9]{1,2}[.][0-9]{1,2}$')
             quiet: true
+            fail_msg: >-
+              Setting a fact for the OpenSSH version using ssh-audit failed, the variable ssh_audit_results.banner.software
+              is set to {{ ssh_audit_results.banner.software }} and ssh_version is set to {{ ssh_version }}
 
       when:
         - ssh_audit | bool

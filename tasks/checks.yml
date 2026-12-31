@@ -443,6 +443,14 @@
     - name: SSH host key algorithm checks
       block:
 
+        - name: Debug ssh_cnf.hostkeyalgorithms
+          ansible.builtin.debug:
+            var: ssh_cnf.hostkeyalgorithms
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+          when:
+            - ssh_cnf.hostkeyalgorithms is ansible.builtin.defined
+            - ssh_cnf.hostkeyalgorithms != []
+
         - name: Get a list of available SSH host key algorithms
           ansible.builtin.command:
             cmd: ssh -Q hostkeyalgorithms
@@ -486,12 +494,16 @@
               - ssh_host_key_algorithms_required != []
             quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
 
-      when: ssh_host_key_algorithms | community.general.lists_symmetric_difference(ssh_cnf.hostkeyalgorithms) != []
+      when: >-
+        (ssh_cnf is not ansible.builtin.defined) or
+        (ssh_host_key_algorithms | community.general.lists_symmetric_difference(ssh_cnf.hostkeyalgorithms) != [])
 
     - name: SSH host key algorithms checks skipped as proposed and required SSH host key algorithms match
       ansible.builtin.set_fact:
         ssh_host_key_algorithms_required: "{{ ssh_host_key_algorithms }}"
-      when: ssh_host_key_algorithms | community.general.lists_symmetric_difference(ssh_cnf.hostkeyalgorithms) == []
+      when:
+        - ssh_cnf is ansible.builtin.defined
+        - ssh_host_key_algorithms | community.general.lists_symmetric_difference(ssh_cnf.hostkeyalgorithms) == []
       tags:
         - debug
 
@@ -548,12 +560,16 @@
               - ssh_ciphers_required != []
             quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
 
-      when: ssh_ciphers | community.general.lists_symmetric_difference(ssh_cnf.ciphers) != []
+      when: >
+        (ssh_cnf is not ansible.builtin.defined) or
+        (ssh_ciphers | community.general.lists_symmetric_difference(ssh_cnf.ciphers) != [])
 
     - name: Cipher checks skipped as proposed and required SSH ciphers match
       ansible.builtin.set_fact:
         ssh_ciphers_required: "{{ ssh_ciphers }}"
-      when: ssh_ciphers | community.general.lists_symmetric_difference(ssh_cnf.ciphers) == []
+      when:
+        - ssh_cnf is ansible.builtin.defined
+        - ssh_ciphers | community.general.lists_symmetric_difference(ssh_cnf.ciphers) == []
       tags:
         - debug
 
@@ -608,17 +624,29 @@
               - ssh_kex_algorithms_required != []
             quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
 
-      when: ssh_kex_algorithms | community.general.lists_symmetric_difference(ssh_cnf.kexalgorithms) != []
+      when: >-
+        (ssh_cnf is not ansible.builtin.defined) or
+        (ssh_kex_algorithms | community.general.lists_symmetric_difference(ssh_cnf.kexalgorithms) != [])
 
     - name: Kex algorithms checks skipped as proposed and required SSH kex algorithms match
       ansible.builtin.set_fact:
         ssh_kex_algorithms_required: "{{ ssh_kex_algorithms }}"
-      when: ssh_kex_algorithms | community.general.lists_symmetric_difference(ssh_cnf.kexalgorithms) == []
+      when:
+        - ssh_cnf is ansible.builtin.defined
+        - ssh_kex_algorithms | community.general.lists_symmetric_difference(ssh_cnf.kexalgorithms) == []
       tags:
         - debug
 
     - name: SSH macs checks
       block:
+
+        - name: Debug ssh_cnf.macs
+          ansible.builtin.debug:
+            var: ssh_cnf.macs
+            # verbosity: "{% if ansible_check_mode | bool or ansible_diff_mode | bool %}0{% else %}1{% endif %}"
+          when:
+            - ssh_cnf.macs is ansible.builtin.defined
+            - ssh_cnf.macs != []
 
         - name: Get a list of available SSH macs
           ansible.builtin.command:
@@ -663,12 +691,16 @@
               - ssh_macs_required != []
             quiet: "{% if ansible_verbosity == 0 %}true{% else %}false{% endif %}"
 
-      when: ssh_macs | community.general.lists_symmetric_difference(ssh_cnf.macs) != []
+      when: >-
+        (ssh_cnf is not ansible.builtin.defined) or
+        (ssh_macs | community.general.lists_symmetric_difference(ssh_cnf.macs) != [])
 
     - name: SSH macs checks skipped as proposed and required SSH macs match
       ansible.builtin.set_fact:
         ssh_macs_required: "{{ ssh_macs }}"
-      when: ssh_macs | community.general.lists_symmetric_difference(ssh_cnf.macs) == []
+      when:
+        - ssh_cnf is ansible.builtin.defined
+        - ssh_macs | community.general.lists_symmetric_difference(ssh_cnf.macs) == []
       tags:
         - debug
 
@@ -720,8 +752,7 @@
 
       when: >-
         (ssh_cnf is not defined) or
-        ((ssh_cnf is defined) and
-        (ssh_cnf.listenaddress | ansible.builtin.difference(ssh_listen_addr_port) != []))
+        (ssh_cnf.listenaddress | ansible.builtin.difference(ssh_listen_addr_port) != [])
 
     - name: Check ssh_local_hosts variables
       block:
@@ -866,8 +897,7 @@
         - ssh_ports != []
         - >-
           (ssh_cnf is not defined) or
-          ((ssh_cnf is defined) and
-          (ssh_cnf.listenaddress | ansible.builtin.difference(ssh_listen_addr_port) != []))
+          (ssh_cnf.listenaddress | ansible.builtin.difference(ssh_listen_addr_port) != [])
 
   tags:
     - ssh

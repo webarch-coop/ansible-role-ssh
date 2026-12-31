@@ -84,8 +84,9 @@ ssh_kex_algorithms:
 ssh_macs:
   - mlkem768nistp256-sha256
   - ssh-mldsa44-ed25519@openssh.com
-  - hmac-sha2-512-etm@openssh.com
+  # Why does ssh-audit prefer hmac-sha2-256-etm@openssh.com over hmac-sha2-512-etm@openssh.com?
   - hmac-sha2-256-etm@openssh.com
+  - hmac-sha2-512-etm@openssh.com
   - umac-128-etm@openssh.com
   # Omitted for ssh-audit
   # - hmac-sha1
